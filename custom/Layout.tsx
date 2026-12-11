@@ -1,18 +1,14 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import {
   AlertTriangle,
   ArrowRight,
   ArrowUpCircle,
   BarChart3,
-  Building2,
   CalendarDays,
-  Check,
-  ChevronsUpDown,
   CreditCard,
   Gauge,
   Inbox,
-  KeyRound,
   LayoutDashboard,
   ListChecks,
   LogOut,
@@ -20,8 +16,6 @@ import {
   Menu,
   PenSquare,
   Plug,
-  Plus,
-  Settings,
   Shield,
   SlidersHorizontal,
   Sparkles,
@@ -42,7 +36,6 @@ import type { InstancePermission, WorkspacePermission } from "../src/lib/types";
 import { useComposer } from "../src/pages/composer/ComposerProvider";
 import { BillingBanner } from "../src/components/billing/BillingBanner";
 import { PlanLimitDialog } from "../src/components/billing/PlanLimitDialog";
-import { CreateWorkspaceDialog } from "../src/components/Gate";
 import { Wordmark } from "../src/components/Logo";
 import { InitialsAvatar } from "../src/components/ui/Avatar";
 
@@ -61,7 +54,6 @@ const NAV: NavItem[] = [
   { to: "/posts", label: "Posts", icon: ListChecks, permission: "posts.read" },
   { to: "/analytics", label: "Analytics", icon: BarChart3, permission: "posts.read" },
   { to: "/accounts", label: "Accounts", icon: Users, permission: "accounts.read" },
-  { to: "/workspace", label: "Workspace settings", icon: Settings },
 ];
 
 const ADMIN_NAV: NavItem[] = [
@@ -242,9 +234,6 @@ function Sidebar({ onCompose, onLogout }: { onCompose?: () => void; onLogout: ()
       <div className="flex h-14 items-center px-5">
         <Wordmark />
       </div>
-      <div className="px-3 pb-2">
-        <WorkspaceSwitcher />
-      </div>
       {onCompose && (
         <div className="px-3 pb-2 pt-1">
           <button
@@ -342,109 +331,6 @@ function Sidebar({ onCompose, onLogout }: { onCompose?: () => void; onLogout: ()
           <LogOut className="size-[18px]" />
         </button>
       </div>
-    </div>
-  );
-}
-
-function WorkspaceSwitcher() {
-  const { workspace, workspaces, switchWorkspace, canInstance } = useSession();
-  const [open, setOpen] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  const members = workspaces.filter((w) => !w.viaAdmin);
-  const viaAdmin = workspaces.filter((w) => w.viaAdmin);
-  const canCreate = canInstance("instance.workspaces.create");
-
-  const item = (w: (typeof workspaces)[number]) => (
-    <button
-      key={w.id}
-      role="menuitemradio"
-      aria-checked={w.id === workspace?.id}
-      onClick={() => {
-        setOpen(false);
-        if (w.id !== workspace?.id) {
-          switchWorkspace(w.id);
-          navigate("/");
-        }
-      }}
-      className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
-    >
-      <InitialsAvatar name={w.name} seed={w.id} size="xs" square className="!rounded-md" />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">{w.name}</span>
-        <span className="block truncate text-xs text-zinc-500">{w.viaAdmin ? "Admin access" : w.role.name}</span>
-      </span>
-      {w.id === workspace?.id && <Check className="size-4 shrink-0 text-brand-600 dark:text-brand-400" />}
-    </button>
-  );
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        onClick={() => setOpen((o) => !o)}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left ring-1 ring-zinc-200 transition hover:bg-zinc-50 dark:ring-zinc-800 dark:hover:bg-zinc-800/60"
-      >
-        {workspace ? (
-          <InitialsAvatar name={workspace.name} seed={workspace.id} size="sm" square />
-        ) : (
-          <span className="flex size-7 items-center justify-center rounded-lg bg-zinc-100 text-zinc-400 dark:bg-zinc-800">
-            <Building2 className="size-4" />
-          </span>
-        )}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold">{workspace?.name ?? "No workspace"}</span>
-          <span className="block truncate text-xs text-zinc-500">{workspace ? (workspace.viaAdmin ? "Admin access" : workspace.role.name) : "Not a member yet"}</span>
-        </span>
-        <ChevronsUpDown className="size-4 shrink-0 text-zinc-400" />
-      </button>
-      {open && (
-        <div
-          role="menu"
-          className="absolute inset-x-0 top-full z-50 mt-1 max-h-[70vh] animate-pop overflow-y-auto rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-700"
-        >
-          {members.length > 0 && <p className="px-2 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Your workspaces</p>}
-          {members.map(item)}
-          {viaAdmin.length > 0 && (
-            <>
-              <p className="flex items-center gap-1 px-2 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                <KeyRound className="size-3" /> Other workspaces (admin)
-              </p>
-              {viaAdmin.map(item)}
-            </>
-          )}
-          {canCreate && <div className="my-1.5 border-t border-zinc-100 dark:border-zinc-800" />}
-          {canCreate && (
-            <button
-              onClick={() => {
-                setOpen(false);
-                setCreating(true);
-              }}
-              className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            >
-              <Plus className="size-4 text-zinc-400" /> Create workspace
-            </button>
-          )}
-        </div>
-      )}
-      <CreateWorkspaceDialog open={creating} onClose={() => setCreating(false)} />
     </div>
   );
 }
