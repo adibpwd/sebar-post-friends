@@ -120,7 +120,7 @@ export function App() {
                     signup={!!status.signup}
                     apply={status.signupMode === "apply"}
                     turnstileSiteKey={status.turnstileSiteKey}
-                    appLogin={!!status.appLogin}
+                    appLogin={false}
                     pushLogin={!!status.pushLogin}
                     appStoreUrl={status.appStoreUrl}
                     onDone={() => {

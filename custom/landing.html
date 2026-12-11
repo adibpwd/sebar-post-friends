@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Social</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg: #f4f9fb; --fg: #0b1f26; --muted: #4b6670; --btn: #00808a; --btn-fg: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #08141a; --fg: #eaf5f8; --muted: #8fb0ba; --btn: #1fb5bf; --btn-fg: #03181c; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem;
+    background: var(--bg); color: var(--fg);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 1.5rem; text-align: center;
+  }
+  .logo { width: 72px; height: 72px; border-radius: 25%; background: linear-gradient(135deg, #1fae8c, #2a78d6); display: block; }
+  h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.01em; }
+  p { margin: 0; color: var(--muted); }
+  a.btn {
+    display: inline-block; padding: .7rem 1.6rem; border-radius: .75rem; text-decoration: none; font-weight: 600;
+    background: var(--btn); color: var(--btn-fg);
+  }
+  a.btn:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" aria-hidden="true">
+  <path fill="#fffbf5" d="M300 270h424a62 62 0 0 1 62 62v268a62 62 0 0 1-62 62H560L400 774V662h-100a62 62 0 0 1-62-62V332a62 62 0 0 1 62-62z"/>
+  <circle cx="388" cy="466" r="34" fill="#1d8f9c"/><circle cx="512" cy="466" r="34" fill="#1d8f9c"/><circle cx="636" cy="466" r="34" fill="#1d8f9c"/>
+</svg>
+<h1>Social</h1>
+<p>Sign in to continue.</p>
+<a class="btn" href="/login">Sign in</a>
+</body>
+</html>

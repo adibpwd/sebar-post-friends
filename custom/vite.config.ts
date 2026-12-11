@@ -1,5 +1,6 @@
 import { mergeConfig, type Plugin } from "vite";
 import base from "../vite.config";
+import { rebrand } from "./rebrand";
 
 // Mengarahkan index.html ke custom/main.tsx tanpa mengubah index.html upstream.
 function customEntry(): Plugin {
@@ -19,4 +20,4 @@ function customEntry(): Plugin {
   };
 }
 
-export default mergeConfig(base, { plugins: [customEntry()] });
+export default mergeConfig(base, { plugins: [customEntry(), rebrand()] });
