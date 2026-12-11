@@ -6,7 +6,7 @@
  *    (key API, permission "workspace.manage", cache key) dilewati, kecuali label persis "Workspace(s)".
  * 2. src/components/Logo.tsx dialihkan ke custom/Logo.tsx.
  * 3. Profile: section iPhone, CLI dan API & MCP dihapus (cocok persis; kalau tidak ketemu, build gagal).
- * 4. Judul tab, favicon dan landing (/landing/) di hasil build diganti.
+ * 4. Judul tab dan favicon di hasil build diganti; landing upstream di-rebrand oleh custom/landing.ts.
  *
  * Hanya environment "client". Worker (Privacy/Terms, email, pesan error API) tidak diubah.
  */
@@ -16,6 +16,7 @@ import { join } from "node:path";
 import ts from "typescript";
 import type { Plugin } from "vite";
 import { APP_NAME, WORKSPACE_WORD } from "./brand";
+import { brandLanding } from "./landing";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SRC_LOGO = join(root, "src/components/Logo.tsx");
@@ -129,7 +130,8 @@ export function rebrand(): Plugin {
       const dir = options.dir!;
       writeFileSync(join(dir, "favicon.svg"), readFileSync(join(root, "custom/favicon.svg")));
       mkdirSync(join(dir, "landing"), { recursive: true });
-      writeFileSync(join(dir, "landing/index.html"), readFileSync(join(root, "custom/landing.html")));
+      const upstreamLanding = readFileSync(join(root, "public/landing/index.html"), "utf8");
+      writeFileSync(join(dir, "landing/index.html"), brandLanding(upstreamLanding, root));
     },
   };
 }
