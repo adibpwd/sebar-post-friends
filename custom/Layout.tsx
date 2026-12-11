@@ -21,6 +21,7 @@ import {
   PenSquare,
   Plug,
   Plus,
+  Settings,
   Shield,
   SlidersHorizontal,
   Sparkles,
@@ -60,6 +61,7 @@ const NAV: NavItem[] = [
   { to: "/posts", label: "Posts", icon: ListChecks, permission: "posts.read" },
   { to: "/analytics", label: "Analytics", icon: BarChart3, permission: "posts.read" },
   { to: "/accounts", label: "Accounts", icon: Users, permission: "accounts.read" },
+  { to: "/workspace", label: "Workspace settings", icon: Settings },
 ];
 
 const ADMIN_NAV: NavItem[] = [

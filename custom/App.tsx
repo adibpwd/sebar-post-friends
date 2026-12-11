@@ -32,6 +32,7 @@ import { SignupPage } from "../src/pages/SignupPage";
 import { VerifySignupPage } from "../src/pages/VerifySignupPage";
 import { ProfilePage } from "../src/pages/ProfilePage";
 import { InstanceSettingsPage } from "../src/pages/SettingsPage";
+import { WorkspaceSettingsPage } from "../src/pages/WorkspaceSettingsPage";
 
 /** Same-origin path from `?next=` (used to come back to an invitation after signing in). */
 function nextPath(): string {
@@ -179,7 +180,7 @@ function WorkspaceScope() {
                 <Route path="playbooks/:id" element={<Navigate to="/" replace />} />
                 <Route path="accounts" element={<Gate permission="accounts.read">{<AccountsPage />}</Gate>} />
                 <Route path="media" element={<Navigate to="/" replace />} />
-                <Route path="workspace" element={<Navigate to="/" replace />} />
+                <Route path="workspace" element={<Gate>{<WorkspaceSettingsPage />}</Gate>} />
                 <Route path="profile" element={<ProfilePage />} />
                 <Route path="admin" element={<InstanceGate permission="instance.overview.view">{<OverviewPage />}</InstanceGate>} />
                 <Route path="admin/users" element={<InstanceGate permission="instance.users.manage">{<UsersPage />}</InstanceGate>} />
