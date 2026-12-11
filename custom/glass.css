@@ -1,0 +1,252 @@
+/*
+ * Postflare 1.0: tema liquid glass, toska-biru (Agent B, docs/agent-b.md).
+ * Dimuat dari theme.css SESUDAH src/index.css. Semua aturan di sini tanpa @layer,
+ * jadi menang atas utilitas Tailwind (yang ada di @layer utilities). Akibatnya setiap
+ * aturan harus menangani mode terang dan gelap sendiri (lewat variabel di bawah).
+ * Mode gelap mengikuti prefers-color-scheme; tidak ada toggle.
+ */
+
+/* ===== 1.0.3 Warna brand =====
+ * Skala OKLCH, hue bergeser dari toska (terang) ke biru (gelap), diturunkan dari logo
+ * #2CD9BD / #28B2E3. Kontras terhitung (WCAG):
+ *   teks putih di 500 = 4.71, di 600 = 5.57, di 700 = 7.33
+ *   text-brand-600 di atas putih = 5.57; dark:text-brand-400 di zinc-900 = 9.21
+ * 500 sengaja gelap: Button.tsx memakai dark:bg-brand-500 dengan teks putih.
+ * Warna logo yang terang dipakai untuk latar halaman dan aksen (variabel --pf-*).
+ */
+@theme {
+  --color-brand-50: #eafbf9;
+  --color-brand-100: #d5f7f4;
+  --color-brand-200: #adefeb;
+  --color-brand-300: #79e1dd;
+  --color-brand-400: #34ced3;
+  --color-brand-500: #00808a;
+  --color-brand-600: #007381;
+  --color-brand-700: #005f6f;
+  --color-brand-800: #004b5b;
+  --color-brand-900: #003948;
+  --color-brand-950: #00212c;
+}
+
+:root {
+  --pf-toska: #2cd9bd;
+  --pf-biru: #28b2e3;
+  --pf-biru-dalam: #1a63b5; /* teks putih di atasnya = 6.01 */
+}
+
+/*
+ * Gradasi "from-brand-500 to-rose-600" (Layout.tsx: banner demo, tombol New post;
+ * teks putih di atasnya) dan "from-brand-50 to-rose-50" (DashboardPage). Hanya
+ * --tw-gradient-to yang diganti; token rose global tidak disentuh.
+ * Selector: .to-rose-600, .to-rose-50, .dark:to-rose-950/30 (class gradasi itu sendiri).
+ */
+.to-rose-600 { --tw-gradient-to: var(--pf-biru-dalam); }
+.to-rose-50 { --tw-gradient-to: #e0f0fb; }
+/* Badge "Coming soon" di dalam banner gradasi (Layout.tsx): teks rose-600 -> biru. */
+.bg-gradient-to-r .text-rose-600 { color: var(--pf-biru-dalam); }
+
+/* Ikon logo (src/components/Logo.tsx, dipakai Wordmark di sidebar dan AuthPage): kotak
+ * SVG inline fill="#FF500A" (oranye). CSS fill menang atas atribut presentasi.
+ * Glyph krem #FFFBF5 di atas brand-500 = 4.6:1. Bentuk logo tidak diubah.
+ * Selector: svg > rect[fill="#FF500A"]. favicon.svg (public/) di luar jangkauan CSS. */
+svg > rect[fill="#FF500A" i] { fill: var(--color-brand-500, #00808a); }
+/* Dengan :has(): kotak logo diganti gradasi hijau-toska ke biru seperti logo user
+ * (svg diberi latar + radius 25% = rx 256/1024; rect dibuat transparan). Logo dekoratif
+ * (aria-hidden), jadi tidak terikat syarat kontras. Tanpa :has() tetap brand-500 di atas. */
+svg:has(> rect[fill="#FF500A" i]) {
+  background: linear-gradient(135deg, var(--pf-toska) 0%, var(--pf-biru) 100%);
+  border-radius: 25%;
+}
+svg:has(> rect[fill="#FF500A" i]) > rect { fill: transparent; }
+
+/* Chart (src/index.css --viz-series-2, seri "engagements"): oranye -> hijau-toska.
+ * #119a7c: 3.54:1 di putih, 5.01:1 di zinc-900 (syarat mark grafis 3:1); hue jelas beda
+ * dari seri 1 (biru #2a78d6). Teks tidak memakai warna seri. */
+:root { --viz-series-2: #119a7c; }
+@media (prefers-color-scheme: dark) {
+  :root { --viz-series-2: #1fae8c; }
+}
+
+/* ===== 1.0.4 / 1.0.5 Variabel permukaan (terang) ===== */
+:root {
+  --g-bg: rgb(255 255 255 / 0.68);        /* kartu, sidebar, header */
+  --g-bg-strong: rgb(255 255 255 / 0.80); /* dropdown, dialog, drawer, toast */
+  --g-solid: rgb(255 255 255 / 0.93);     /* tabel, input, editor, preview */
+  --g-opaque: #ffffff;                    /* header tabel sticky */
+  --g-edge: rgb(255 255 255 / 0.85);      /* tepi terang bagian atas */
+  --g-line: rgb(8 70 90 / 0.12);          /* garis tipis pengganti ring */
+  --g-shadow: 0 1px 2px rgb(0 50 70 / 0.05), 0 10px 28px -10px rgb(0 70 95 / 0.20);
+  --g-blur: blur(16px) saturate(1.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --g-bg: rgb(24 24 27 / 0.58);
+    --g-bg-strong: rgb(24 24 27 / 0.78);
+    --g-solid: rgb(24 24 27 / 0.92);
+    --g-opaque: #18181b;
+    --g-edge: rgb(255 255 255 / 0.12);
+    --g-line: rgb(255 255 255 / 0.10);
+    --g-shadow: 0 1px 2px rgb(0 0 0 / 0.30), 0 12px 32px -10px rgb(0 0 0 / 0.55);
+  }
+  .to-rose-50,
+  .dark\:to-rose-950\/30 { --tw-gradient-to: color-mix(in oklab, #0a2a4a 30%, transparent); }
+}
+
+/* ===== 1.0.4 Latar halaman: gradasi toska ke biru, statis =====
+ * Selector: body (class bg-zinc-50 di @layer base kalah dari aturan ini).
+ */
+body {
+  background-color: #d3eef6;
+  background-image:
+    radial-gradient(60rem 38rem at 8% -8%, rgb(44 217 189 / 0.30), transparent 70%),
+    radial-gradient(52rem 38rem at 100% 0%, rgb(40 178 227 / 0.26), transparent 70%),
+    linear-gradient(135deg, #d6f6ef 0%, #d3eef8 52%, #c8e2f7 100%);
+  background-attachment: fixed;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #07181f;
+    background-image:
+      radial-gradient(60rem 38rem at 8% -8%, rgb(44 217 189 / 0.16), transparent 70%),
+      radial-gradient(52rem 38rem at 100% 0%, rgb(40 178 227 / 0.18), transparent 70%),
+      linear-gradient(135deg, #06171c 0%, #071d29 52%, #0a1a31 100%);
+  }
+}
+
+/* ===== Permukaan kaca =====
+ * Dipakai: transparan + backdrop-filter, tepi terang tipis (inset), garis tipis, bayangan halus.
+ * Tidak ada backdrop-filter pada pembungkus elemen fixed: sidebar (aside.fixed) sendiri
+ * fixed dan isinya tidak punya elemen fixed; Dialog/Drawer/lightbox memakai createPortal;
+ * Toast: wrapper fixed-nya TIDAK diberi filter, hanya kartu toast di dalamnya.
+ */
+
+/* Sidebar desktop: aside.fixed.w-64 | drawer mobile: aside.absolute.w-72 (Layout.tsx) */
+aside.fixed.w-64,
+aside.absolute.w-72 {
+  background-color: var(--g-bg);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border-color: var(--g-line);
+  box-shadow: inset -1px 0 0 var(--g-edge), var(--g-shadow);
+}
+aside.absolute.w-72 { background-color: var(--g-bg-strong); }
+
+/* Header mobile: header.sticky.h-14 (Layout.tsx) */
+header.sticky.h-14 {
+  background-color: var(--g-bg);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border-color: var(--g-line);
+  box-shadow: inset 0 -1px 0 var(--g-edge);
+}
+
+/* Kartu: .rounded-xl.bg-white.ring-1 (Card di ui/Misc.tsx, kontainer Calendar, section
+ * composer, AppPicker, PlaybookPicker, PricingCards) dan .rounded-2xl.bg-white.ring-1
+ * (kartu login di AuthPage). Toggle/tombol tidak kena: mereka tidak punya ketiga class itu. */
+.rounded-xl.bg-white.ring-1,
+.rounded-2xl.bg-white.ring-1 {
+  background-color: var(--g-bg);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  box-shadow: 0 0 0 1px var(--g-line), inset 0 1px 0 var(--g-edge), var(--g-shadow);
+}
+
+/* Bar aksi sticky di AccountsPage: .sticky.rounded-xl yang class-nya memuat bg-white/95 */
+.sticky.rounded-xl[class*="bg-white/"] {
+  background-color: var(--g-bg-strong);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  box-shadow: 0 0 0 1px var(--g-line), inset 0 1px 0 var(--g-edge), var(--g-shadow);
+}
+
+/* Dropdown (ui/Menu.tsx, switcher workspace di Layout.tsx) dan toast (ui/Toast.tsx):
+ * .animate-pop.bg-white. Dialog juga ber-animate-pop; dialog diatur lebih spesifik di bawah. */
+.animate-pop.bg-white {
+  background-color: var(--g-bg-strong);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  box-shadow: 0 0 0 1px var(--g-line), inset 0 1px 0 var(--g-edge), var(--g-shadow);
+}
+
+/* Dialog dan drawer: [role="dialog"].bg-white (ui/Dialog.tsx). Lightbox media tidak kena
+ * (bg-black/90, tanpa bg-white). */
+[role="dialog"].bg-white {
+  background-color: var(--g-bg-strong);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  box-shadow: 0 0 0 1px var(--g-line), inset 0 1px 0 var(--g-edge), 0 24px 60px -12px rgb(0 40 60 / 0.35);
+}
+/* Kartu di dalam dialog/drawer tidak perlu blur lagi (tidak ada yang di-blur di belakangnya). */
+[role="dialog"] .rounded-xl.bg-white.ring-1 {
+  background-color: var(--g-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 0 0 1px var(--g-line);
+}
+
+/* ===== Permukaan lebih solid: tabel, input, editor composer =====
+ * Harus SESUDAH aturan kaca di atas (spesifisitas sama atau lebih tinggi).
+ */
+
+/* Input: input|textarea|select.bg-white (ui/Form.tsx, SchedulePicker). Ring bawaan
+ * (ring-1 ring-inset, focus:ring-2) tidak disentuh. */
+input.bg-white,
+textarea.bg-white,
+select.bg-white { background-color: var(--g-solid); }
+input.bg-white:disabled,
+textarea.bg-white:disabled,
+select.bg-white:disabled { background-color: var(--g-bg); }
+
+/* Editor composer: ItemEditor.tsx (wrapper .rounded-xl.bg-white.ring-1 dengan
+ * focus-within:ring-brand-500). Ring fokus brand dipasang ulang karena box-shadow
+ * kartu menimpa ring utilitas. */
+.rounded-xl.bg-white.ring-1[class*="focus-within:ring"] {
+  background-color: var(--g-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 0 0 1px var(--g-line);
+}
+.rounded-xl.bg-white.ring-1[class*="focus-within:ring"]:focus-within {
+  box-shadow: 0 0 0 2px var(--color-brand-500, #00808a);
+}
+
+/* Preview post (posts/PlatformPreview.tsx): .rounded-xl.bg-white.text-zinc-900.ring-1 */
+.rounded-xl.bg-white.text-zinc-900.ring-1 {
+  background-color: var(--g-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 0 0 1px var(--g-line);
+}
+
+/* Chip post di Calendar: .rounded-md.bg-white.ring-1 (hover ring tetap dari utilitas) */
+.rounded-md.bg-white.ring-1 { background-color: var(--g-solid); }
+
+/* Tabel: table, dan header sticky thead.sticky.bg-white (AnalyticsPage) yang harus opak
+ * karena baris lewat di bawahnya. */
+table {
+  background-color: var(--g-solid);
+  border-radius: inherit;
+}
+thead.sticky.bg-white { background-color: var(--g-opaque); }
+
+/* ===== 1.0.5 Fallback: permukaan solid =====
+ * Tanpa dukungan backdrop-filter (termasuk awalan -webkit-), atau pengguna meminta
+ * transparansi dikurangi. Harus paling akhir agar menang atas variabel mode gelap.
+ */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --g-bg: var(--g-opaque);
+    --g-bg-strong: var(--g-opaque);
+    --g-solid: var(--g-opaque);
+    --g-blur: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --g-bg: var(--g-opaque);
+    --g-bg-strong: var(--g-opaque);
+    --g-solid: var(--g-opaque);
+    --g-blur: none;
+  }
+}
