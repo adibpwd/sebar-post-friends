@@ -27,6 +27,7 @@ const KEEP_POSTFLARE = [/Postflare update/];
 /** Penghapusan blok: [akhiran path file, teks persis]. */
 const REMOVALS: Array<[string, string]> = [
   ["src/pages/ProfilePage.tsx", "        <IphoneSection />\n"],
+  ["src/pages/ProfilePage.tsx", "        <KeysSection onCreated={setToken} />\n"],
   ["src/pages/ProfilePage.tsx", "        <CliSection />\n"],
   ["src/pages/ProfilePage.tsx", "        <DocsSection token={token} />\n"],
   ["src/pages/ProfilePage.tsx", "        <DocsSection token={null} demo />\n"],
