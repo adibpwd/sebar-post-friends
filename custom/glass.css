@@ -142,3 +142,23 @@ thead.sticky.bg-white { background-color: var(--sp-paper); }
 
 /* ===== Overlay seret MediaPage: sidebar sudah tidak ada ===== */
 .pointer-events-none.fixed.inset-0[class*="lg:left-64"] { left: 0; }
+
+/* ===== 2.0.7 Halaman publik: AuthShell (dipakai Auth, Signup, Invite, Apply, MagicLink, Verify) ===== */
+.relative.flex.min-h-screen.items-center {
+  min-height: 100dvh;
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+}
+/* Sorot oranye upstream: latar sudah dari mesh di tokens.css. */
+.min-h-screen > .pointer-events-none.absolute.-z-10 { display: none; }
+.min-h-screen .rounded-2xl.bg-white.ring-1 { box-shadow: var(--sp-shadow-3); }
+.min-h-screen nav[aria-label="Legal"] { flex-wrap: wrap; }
+.min-h-screen nav[aria-label="Legal"] a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+/* FormError: kuning tanpa ring; merah tetap ber-ring (status error). */
+p[role="alert"].rounded-lg.ring-1.bg-amber-50 { box-shadow: none; }
+
+/* Footer buatan pemanggil di dialog/drawer (Gate, PostDrawer): garis ikut token. */
+[role="dialog"] .border-t { border-color: var(--sp-line); }
