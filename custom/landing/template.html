@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{APP_NAME}}: tulis sekali, sebar ke semua media sosial</title>
+<meta name="description" content="{{APP_NAME}} membantu menulis, menjadwalkan, dan menerbitkan konten ke banyak media sosial dari satu kalender.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#d3eef6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07181f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="{{APP_NAME}}">
+<meta property="og:title" content="{{APP_NAME}}: tulis sekali, sebar ke mana saja">
+<meta property="og:description" content="Tulis, jadwalkan, dan terbitkan ke banyak media sosial dari satu kalender.">
+<meta property="og:image" content="/landing/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/landing/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231a63b5'/%3E%3Cpath d='M6 15 26 7 20 26 15 19Z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+{{FONT_FACE}}
+:root{color-scheme:light dark;--brand:#2cd9bd;--brand-2:#28b2e3;--deep:#1a63b5;
+--canvas:#d3eef6;--paper:#f8fdfe;--paper-2:#fff;--glass:rgb(255 255 255/.68);--edge:rgb(255 255 255/.9);
+--ink:#0b2733;--ink-2:#35535f;--link:#15569e;--tint:#e2f3f7;
+--shadow:0 1px 2px rgb(0 60 80/.06),0 14px 34px -16px rgb(0 80 110/.3);--ease:cubic-bezier(.2,.9,.3,1.2)}
+@media (prefers-color-scheme:dark){:root{--canvas:#07181f;--paper:#0f252e;--paper-2:#15313c;--glass:rgb(20 45 55/.66);
+--edge:rgb(255 255 255/.12);--ink:#ecf8fa;--ink-2:#b4ced6;--link:#7fd4f5;--tint:#1b3a46;
+--shadow:0 1px 2px rgb(0 0 0/.3),0 16px 38px -16px rgb(0 0 0/.7)}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{font-family:"SP Jakarta","Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;color:var(--ink);
+background:radial-gradient(60rem 38rem at 8% -8%,rgb(44 217 189/.28),transparent 70%),radial-gradient(52rem 38rem at 100% 0,rgb(40 178 227/.24),transparent 70%),var(--canvas);overflow-x:hidden}
+a{color:var(--link)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+h1,h2,h3{line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(2.3rem,7vw,4.2rem);font-weight:800}
+h2{font-size:clamp(1.7rem,4.5vw,2.6rem);font-weight:800;text-align:center;margin-bottom:12px}
+h3{font-size:1.15rem;font-weight:700;margin-bottom:6px}
+.wrap{width:min(1080px,100% - 32px);margin-inline:auto}
+section{padding-block:56px}
+.sub{max-width:36rem;margin:0 auto 32px;text-align:center;color:var(--ink-2)}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:60;background:var(--paper-2);padding:10px 16px;border-radius:99px}
+header{position:fixed;z-index:25;top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0}
+nav{display:flex;align-items:center;gap:4px;width:min(880px,100% - 20px);margin-inline:auto;padding:6px;border-radius:999px;background:var(--glass);
+-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 0 var(--edge),var(--shadow)}
+.logo{display:flex;align-items:center;gap:8px;margin-right:auto;padding-left:6px;min-height:44px;font-weight:800;color:var(--ink);text-decoration:none}
+.logo svg{width:30px;height:30px}
+.menu{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:99px;color:var(--ink-2);text-decoration:none;font-weight:600;font-size:.92rem}
+.menu a:hover{background:var(--tint)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:700;font-size:.93rem;text-decoration:none;white-space:nowrap;transition:transform .2s var(--ease)}
+.btn:active{transform:scale(.97)}
+.pri{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#042630;box-shadow:inset 0 1px 0 rgb(255 255 255/.5),0 10px 24px -12px var(--brand-2)}
+.sec{background:var(--tint);color:var(--ink)}
+.hero{padding-top:calc(116px + env(safe-area-inset-top,0px));text-align:center}
+.hero p{max-width:34rem;margin:18px auto 26px;font-size:1.08rem;color:var(--ink-2)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.stage{max-width:620px;margin:40px auto 0}
+.post{position:relative;z-index:1;max-width:340px;margin:auto;padding:18px;text-align:left;background:var(--paper-2);border-radius:24px;box-shadow:var(--shadow)}
+.post b{display:block;font-size:.95rem}.post small{color:var(--ink-2)}
+.pic{height:92px;margin:12px 0;border-radius:16px;background:linear-gradient(135deg,var(--brand),var(--brand-2) 55%,var(--deep))}
+.fan{display:block;width:100%;height:64px;fill:none;stroke:var(--brand-2);stroke-width:2;stroke-dasharray:4 7;stroke-linecap:round}
+.fan path{vector-effect:non-scaling-stroke}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;list-style:none}
+.chips li{padding:10px 6px;border-radius:999px;background:var(--paper);box-shadow:var(--shadow);font-weight:700;font-size:.82rem;animation:spread .9s var(--ease) both}
+.chips li:nth-child(1){--x:105%;--y:-190px}.chips li:nth-child(2){--x:0%;--y:-190px;animation-delay:.1s}.chips li:nth-child(3){--x:-105%;--y:-190px;animation-delay:.2s}
+.chips li:nth-child(4){--x:105%;--y:-240px;animation-delay:.3s}.chips li:nth-child(5){--x:0%;--y:-240px;animation-delay:.4s}.chips li:nth-child(6){--x:-105%;--y:-240px;animation-delay:.5s}
+@keyframes spread{from{transform:translate(var(--x),var(--y)) scale(.4);opacity:0}}
+.bento{display:grid;gap:14px}
+.card{padding:24px;border-radius:24px;background:var(--paper);box-shadow:var(--shadow)}
+.card p,.steps p{color:var(--ink-2);font-size:.95rem}
+.demo{margin-top:18px;display:grid;gap:8px}
+.cal{grid-template-columns:repeat(7,1fr);gap:6px}
+.cal i{aspect-ratio:1;border-radius:9px;background:var(--tint)}
+.cal i.on{background:linear-gradient(135deg,var(--brand),var(--brand-2))}
+.bars{grid-template-columns:repeat(7,1fr);align-items:end;height:90px}
+.bars i{border-radius:8px 8px 4px 4px;background:linear-gradient(var(--brand),var(--brand-2))}
+.row{display:flex;justify-content:space-between;gap:8px;padding:9px 14px;border-radius:14px;background:var(--tint);font-size:.85rem;font-weight:600}
+.steps{display:grid;gap:14px;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding:24px;border-radius:24px;background:var(--paper);box-shadow:var(--shadow)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;margin-bottom:14px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#042630;font-weight:800}
+.nets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none}
+.nets li{padding:7px 15px;border-radius:999px;background:var(--paper);font-weight:600;font-size:.88rem}
+.note{margin-top:18px;text-align:center;font-size:.85rem;color:var(--ink-2)}
+.faq{max-width:720px}
+details{margin-bottom:10px;border-radius:24px;background:var(--paper);box-shadow:var(--shadow)}
+summary{min-height:56px;padding:15px 22px;border-radius:24px;font-weight:700;cursor:pointer}
+details p{padding:0 22px 18px;color:var(--ink-2)}
+.end{padding:44px 22px;border-radius:28px;background:var(--paper-2);box-shadow:var(--shadow);text-align:center}
+footer{padding:12px 0 calc(32px + env(safe-area-inset-bottom,0px));font-size:.88rem;color:var(--ink-2)}
+footer div{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:center;align-items:center}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+@media (min-width:720px){.bento{grid-template-columns:repeat(6,1fr)}.w4{grid-column:span 4}.w3{grid-column:span 3}.w2{grid-column:span 2}.steps{grid-template-columns:repeat(3,1fr)}.chips{grid-template-columns:repeat(6,1fr)}
+.chips li:nth-child(n){--y:-200px}.chips li:nth-child(1){--x:265%}.chips li:nth-child(2){--x:160%}.chips li:nth-child(3){--x:53%}.chips li:nth-child(4){--x:-53%}.chips li:nth-child(5){--x:-160%}.chips li:nth-child(6){--x:-265%}}
+@media (min-width:820px){.menu{display:flex;margin-right:auto}}
+[hidden]{display:none!important}
+@media (max-width:419px){nav .btn{padding:0 13px}}
+@media (max-width:359px){.logo span{position:absolute;left:-999px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-transparency:reduce){nav{background:var(--paper-2);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){nav{background:var(--paper-2)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#isi">Lompat ke isi</a>
+<header>
+<nav aria-label="Utama">
+<a class="logo" href="#isi"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#2cd9bd"/><stop offset="1" stop-color="#1a63b5"/></linearGradient></defs><rect width="32" height="32" rx="10" fill="url(#g)"/><path d="M6 15 26 7 20 26 15 19Z" fill="#fff"/></svg><span>{{APP_NAME}}</span></a>
+<div class="menu"><a href="#fitur">Fitur</a><a href="#alur">Alur</a><a href="#platform">Platform</a><a href="#faq">FAQ</a></div>
+<a class="btn sec" href="/login">Masuk</a>
+<a class="btn pri" href="/demo" data-demo>Coba demo</a>
+</nav>
+</header>
+
+<main id="isi">
+<div class="hero wrap">
+<h1>Tulis sekali,<br>sebar ke mana saja.</h1>
+<p>{{APP_NAME}} mengumpulkan konten media sosialmu dalam satu kalender: tulis, atur jadwalnya, lalu biarkan terbit sendiri.</p>
+<div class="cta"><a class="btn pri" href="/demo" data-demo>Coba demo</a><a class="btn sec" href="/login">Masuk</a></div>
+<div class="stage" role="img" aria-label="Satu postingan disebar ke Instagram, TikTok, YouTube, X, LinkedIn, dan Threads">
+<div class="post"><b>Menu baru sudah hadir ✨</b><div class="pic"></div><small>Dijadwalkan · Jumat, 09.00</small></div>
+<svg class="fan" viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0C300 40 50 20 50 64M300 0C300 40 150 25 150 64M300 0C300 35 250 30 250 64M300 0C300 35 350 30 350 64M300 0C300 40 450 25 450 64M300 0C300 40 550 20 550 64"/></svg>
+<ul class="chips" aria-hidden="true"><li>Instagram</li><li>TikTok</li><li>YouTube</li><li>X</li><li>LinkedIn</li><li>Threads</li></ul>
+</div>
+</div>
+
+<section id="fitur" class="wrap">
+<h2>Semua urusan posting, satu tempat</h2>
+<p class="sub">Dari draf pertama sampai melihat hasilnya.</p>
+<div class="bento">
+<article class="card w4"><h3>Kalender konten</h3><p>Lihat jadwal per bulan atau minggu. Geser postingan untuk memindahkan waktunya.</p>
+<div class="demo cal" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i></div></article>
+<article class="card w2"><h3>Sesuaikan per akun</h3><p>Satu ide, versi berbeda untuk tiap platform, lengkap dengan batas karakter dan pratinjau.</p>
+<div class="demo" aria-hidden="true"><span class="row">Judul video <span>YouTube</span></span><span class="row">Utas balasan <span>Threads</span></span><span class="row">Komentar pertama <span>LinkedIn</span></span></div></article>
+<article class="card w3"><h3>Penerbitan yang hati-hati</h3><p>Kegagalan yang aman diulang akan dicoba lagi. Kalau hasilnya tidak pasti, postingan ditandai untuk dicek supaya tidak terbit dua kali.</p></article>
+<article class="card w3"><h3>Analitik</h3><p>Pantau tayangan, jangkauan, suka, komentar, dan pengikut, sesuai data yang disediakan platform.</p>
+<div class="demo bars" aria-hidden="true"><i style="height:35%"></i><i style="height:55%"></i><i style="height:45%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:85%"></i><i style="height:100%"></i></div></article>
+<article class="card w2"><h3>Grup akun</h3><p>Kelompokkan akun per merek atau proyek, lalu pilih semuanya sekaligus.</p></article>
+<article class="card w2"><h3>Pustaka media</h3><p>Unggah gambar dan video, tambahkan teks alternatif, pakai lagi di postingan lain.</p></article>
+<article class="card w2"><h3>Kerja bareng tim</h3><p>Undang anggota lewat link dan atur hak akses dengan peran.</p></article>
+</div>
+</section>
+
+<section id="alur" class="wrap">
+<h2>Tiga langkah saja</h2>
+<p class="sub">Hubungkan akun sekali, lalu ulangi alur ini kapan pun.</p>
+<ol class="steps">
+<li><h3>Tulis</h3><p>Ketik caption, lampirkan media, dan pilih akun tujuan.</p></li>
+<li><h3>Jadwalkan</h3><p>Pilih waktu di kalender, atau terbitkan sekarang juga.</p></li>
+<li><h3>Sebar</h3><p>Postingan dikirim ke tiap platform dan statusnya bisa kamu pantau.</p></li>
+</ol>
+</section>
+
+<section id="platform" class="wrap">
+<h2>Ke mana bisa disebar</h2>
+<p class="sub">Lebih dari 30 integrasi, dari jejaring sosial sampai blog dan kanal komunitas.</p>
+<ul class="nets">{{PLATFORMS}}</ul>
+<p class="note">Sebagian besar integrasi masih berstatus beta. Status tiap platform terlihat di dalam aplikasi, dan sebagian punya syarat dari platformnya.</p>
+</section>
+
+<section id="faq" class="wrap faq">
+<h2>Pertanyaan umum</h2>
+<p class="sub">Jawaban singkat sebelum mulai.</p>
+<details><summary>Bagaimana cara menghubungkan akun?</summary><p>Lewat cara resmi tiap platform: halaman login platform, app password, atau token.</p></details>
+<details><summary>Kalau postingan gagal terbit?</summary><p>Alasannya tercatat di log. Kamu bisa mencoba lagi atau membatalkannya.</p></details>
+<details><summary>Berapa lama media disimpan?</summary><p>Bawaannya 30 hari dan bisa diubah admin. Media yang masih dipakai draf atau jadwal tidak dihapus.</p></details>
+<details><summary>Bagaimana cara mendapat akun?</summary><p>Tergantung pengaturan yang berlaku: lewat undangan, pengajuan akses, atau daftar langsung. Pilihannya ada di halaman masuk.</p></details>
+</section>
+
+<section class="wrap"><div class="end">
+<h2>Siap menyebar konten pertamamu?</h2>
+<p class="sub">Masuk ke akunmu, atau lihat-lihat dulu.</p>
+<div class="cta"><a class="btn pri" href="/demo" data-demo>Coba demo</a><a class="btn sec" href="/login">Masuk</a></div>
+</div></section>
+</main>
+
+<footer class="wrap"><div><span>© {{YEAR}} {{APP_NAME}}</span><a href="/privacy/">Kebijakan privasi</a><a href="/terms/">Ketentuan layanan</a><a href="/data-deletion/">Penghapusan data</a>{{SOURCE_LINK}}</div></footer>
+<script>
+/* Tombol demo disembunyikan hanya bila server memastikan demo mati. */
+fetch("/api/auth/status").then(function(r){return r.ok?r.json():null}).then(function(s){if(s&&!s.demo)document.querySelectorAll("[data-demo]").forEach(function(a){a.hidden=true})}).catch(function(){});
+</script>
+</body>
+</html>
