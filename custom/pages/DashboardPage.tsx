@@ -120,9 +120,9 @@ export function DashboardPage() {
             {steps.map((s, i) => {
               const current = !s.done && steps.slice(0, i).every((x) => x.done);
               return (
-                <li key={s.title} className="flex items-center gap-4 px-5 py-4">
+                <li key={s.title} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
                   {s.done ? <CheckCircle2 className="size-6 shrink-0 text-emerald-500" /> : <Circle className={cn("size-6 shrink-0", current ? "text-brand-500" : "text-zinc-300 dark:text-zinc-600")} />}
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-[10rem] flex-1">
                     <p className={cn("text-sm font-medium", s.done && "text-zinc-400 line-through")}>{s.title}</p>
                     {!s.done && <p className="text-sm text-zinc-500 dark:text-zinc-400">{s.description}</p>}
                   </div>
@@ -131,14 +131,14 @@ export function DashboardPage() {
                       <Link
                         to={s.to}
                         className={cn(
-                          "inline-flex h-10 items-center gap-1 rounded-full px-4 text-xs font-medium",
+                          "inline-flex h-10 shrink-0 items-center gap-1 rounded-full px-4 text-xs font-medium max-sm:ml-10",
                           current ? "bg-brand-600 text-white hover:bg-brand-700" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700",
                         )}
                       >
                         {s.cta}
                       </Link>
                     ) : (
-                      <Button size="sm" variant={current ? "primary" : "secondary"} onClick={() => composer.open({})}>
+                      <Button size="sm" className="max-sm:ml-10" variant={current ? "primary" : "secondary"} onClick={() => composer.open({})}>
                         {s.cta}
                       </Button>
                     ))}
@@ -230,7 +230,7 @@ export function DashboardPage() {
             title="Recent results"
             description="Latest published and failed posts"
             action={
-              <Link to="/posts" className="text-sm font-medium text-brand-600 hover:underline dark:text-brand-400">
+              <Link to="/posts" className="whitespace-nowrap text-sm font-medium text-brand-600 hover:underline dark:text-brand-400">
                 All posts
               </Link>
             }
