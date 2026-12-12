@@ -162,3 +162,12 @@ p[role="alert"].rounded-lg.ring-1.bg-amber-50 { box-shadow: none; }
 
 /* Footer buatan pemanggil di dialog/drawer (Gate, PostDrawer): garis ikut token. */
 [role="dialog"] .border-t { border-color: var(--sp-line); }
+
+/* ===== Tablist pil (Misc.tsx, R2) di layar sempit: tidak boleh melebihi wadah =====
+ * Requests: 4 tab = 353 px di wadah 328 px (360 px layar) melebarkan dokumen 9 px. Boleh digeser. */
+[role="tablist"].sp-pill {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+[role="tablist"].sp-pill::-webkit-scrollbar { display: none; }
