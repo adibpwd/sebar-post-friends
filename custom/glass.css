@@ -171,3 +171,37 @@ p[role="alert"].rounded-lg.ring-1.bg-amber-50 { box-shadow: none; }
   scrollbar-width: none;
 }
 [role="tablist"].sp-pill::-webkit-scrollbar { display: none; }
+
+/* ===== Kotak rounded-lg ber-ring (admin Billing/Settings): beda tone, tanpa ring ===== */
+.rounded-lg.ring-1[class*=" ring-zinc-200"]:not([class*=" ring-brand"], input, textarea, select, button) {
+  background-color: var(--r7-tint);
+  box-shadow: none;
+}
+.rounded-lg.ring-1[class*=" ring-amber-"] { box-shadow: none; }
+
+/* ===== Kontras teks mode terang (>= 4.5:1) ===== */
+@media (prefers-color-scheme: light) {
+  :is(main, [role="dialog"]) .text-zinc-400 { color: var(--color-zinc-500); }
+  main a.text-brand-600 { color: var(--color-brand-700); }
+}
+@media (prefers-color-scheme: dark) {
+  :is(main, [role="dialog"]) :is(.text-zinc-500, .dark\:text-zinc-500, .dark\:text-zinc-600) { color: var(--color-zinc-400); }
+}
+/* Tanda wajib "*": red-500 hanya 3.5:1 di kertas terang */
+@media (prefers-color-scheme: light) { span.text-red-500 { color: var(--color-red-600); } }
+@media (prefers-color-scheme: dark) { span.text-red-500 { color: var(--color-red-400); } }
+@media (prefers-color-scheme: dark) { a.text-brand-600 { color: var(--color-brand-400); } }
+/* Inisial avatar (primitif R2): teks -700 di atas tint 15% kurang dari 4.5:1 di mode terang */
+@media (prefers-color-scheme: light) {
+  .sp-avatar.text-sky-700 { color: var(--color-sky-800); }
+  .sp-avatar.text-emerald-700 { color: var(--color-emerald-800); }
+  .sp-avatar.text-teal-700 { color: var(--color-teal-800); }
+  .sp-avatar.text-cyan-700 { color: var(--color-cyan-800); }
+}
+/* Roles: tanda "tidak diberikan" membawa arti, minimal 3:1 */
+main span[aria-label="Not granted"] { color: var(--color-zinc-500); }
+@media (prefers-color-scheme: dark) {
+  main span[aria-label="Not granted"] { color: var(--color-zinc-400); }
+  /* Tombol outline (R2): 4.46:1 di kertas gelap, diterangkan sedikit */
+  main .sp-btn.sp-btn-outline { color: color-mix(in oklab, var(--sp-brand-deep) 65%, var(--sp-ink)); }
+}
