@@ -1,0 +1,12 @@
+/*
+ * R8: area sentuh 44 px untuk tombol mentah upstream yang tidak lewat primitif (custom/ui).
+ * Tanpa menyentuh src/: dipilih lewat wadahnya. Hanya layar kecil atau pointer kasar; desktop tidak berubah.
+ *  - Chip filter status di /posts (src/pages/PostsPage.tsx)
+ *  - Tab per akun di composer (src/pages/composer/Composer.tsx)
+ * Kalau upstream mengubah kelas wadah ini, selektor tidak cocok dan chip kembali ke ukuran asli (aman, hanya lebih kecil).
+ */
+@media (max-width: 639px), (pointer: coarse) {
+  .-mx-1.flex.gap-1.overflow-x-auto.px-1 > button {
+    min-height: 44px;
+  }
+}
