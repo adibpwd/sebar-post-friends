@@ -1,1 +1,224 @@
-/* Token dan utilitas redesign 2.0 (docs/redesign/CONTRACT.md). Diisi R1. */
+/*
+ * Token dan utilitas redesign 2.0 (docs/redesign/CONTRACT.md). Pemilik: R1.
+ * Dimuat dari theme.css SESUDAH src/index.css dan SEBELUM glass.css.
+ * Terang di :root, gelap di @media (prefers-color-scheme: dark) (tanpa toggle).
+ * `--color-brand-*` tidak didefinisikan di sini: nilainya ada di glass.css dan dipertahankan.
+ * Nama berawalan `--r1-` bersifat privat file ini; agent lain memakai `--sp-*` dari kontrak.
+ */
+
+/* ===== Tailwind @theme: tuas termurah, semua utilitas di halaman upstream ikut berubah ===== */
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+
+  /* rounded-lg = field, rounded-xl = kartu, rounded-2xl = dialog/sheet. Pil lewat rounded-full / sp-pill. */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: var(--sp-r-field);
+  --radius-xl: var(--sp-r-card);
+  --radius-2xl: var(--sp-r-sheet);
+  --radius-3xl: 32px;
+  --radius-4xl: 40px;
+
+  --shadow-xs: 0 1px 2px rgb(0 40 60 / 0.08);
+  --shadow-sm: var(--sp-shadow-1);
+  --shadow-md: var(--sp-shadow-2);
+  --shadow-lg: var(--sp-shadow-2);
+  --shadow-xl: var(--sp-shadow-3);
+  --shadow-2xl: var(--sp-shadow-3);
+
+  /* "Tinta": netral biru-hijau gelap (hue 215-228, chroma rendah). Lightness dekat skala zinc bawaan,
+   * supaya pasangan teks/permukaan upstream tetap lolos kontras. 500 sedikit lebih gelap (margin di atas kaca). */
+  --color-zinc-50: oklch(0.985 0.004 215);
+  --color-zinc-100: oklch(0.967 0.008 215);
+  --color-zinc-200: oklch(0.925 0.012 218);
+  --color-zinc-300: oklch(0.872 0.016 220);
+  --color-zinc-400: oklch(0.708 0.022 222);
+  --color-zinc-500: oklch(0.5 0.026 224);
+  --color-zinc-600: oklch(0.44 0.03 225);
+  --color-zinc-700: oklch(0.372 0.03 226);
+  --color-zinc-800: oklch(0.278 0.03 227);
+  --color-zinc-900: oklch(0.215 0.026 228);
+  --color-zinc-950: oklch(0.17 0.02 228);
+
+  /* Skala animasi: spring ringan untuk gerak masuk, ease-out tanpa overshoot untuk transisi warna. */
+  --animate-fade-in: fade-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-slide-in: slide-in 0.26s var(--sp-ease);
+  --animate-pop: pop 0.22s var(--sp-ease);
+  --default-transition-duration: var(--sp-dur);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ===== Font: Plus Jakarta Sans variable, subset Latin, self-host (CSP font-src 'self' data:) ===== */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ===== Token kontrak (terang) ===== */
+:root {
+  --sp-r-pill: 9999px;
+  --sp-r-field: 14px;
+  --sp-r-card: 24px;
+  --sp-r-sheet: 28px;
+
+  --sp-canvas: #d3eef6; /* = THEME_COLOR terang di rebrand.ts */
+  --sp-paper: #f0f8fa;
+  --sp-paper-2: #fbfeff;
+  --sp-glass: rgb(255 255 255 / 0.62);
+  --sp-glass-strong: rgb(255 255 255 / 0.82);
+  --sp-edge: rgb(255 255 255 / 0.9);
+  --sp-line: rgb(8 70 90 / 0.12);
+
+  --sp-ink: #0a2530;
+  --sp-ink-2: #355863;
+  --sp-ink-3: #4c6c78;
+
+  --sp-brand: #2cd9bd;
+  --sp-brand-2: #28b2e3;
+  --sp-brand-deep: #1a63b5;
+
+  --sp-shadow-1: 0 1px 2px rgb(0 50 70 / 0.06), 0 8px 24px -12px rgb(0 80 110 / 0.22);
+  --sp-shadow-2: 0 2px 4px rgb(0 50 70 / 0.06), 0 14px 36px -12px rgb(0 80 110 / 0.3);
+  --sp-shadow-3: 0 4px 10px rgb(0 40 60 / 0.08), 0 28px 64px -18px rgb(0 60 90 / 0.42);
+
+  --sp-blur: blur(20px) saturate(1.8);
+  --sp-ease: cubic-bezier(0.34, 1.3, 0.5, 1);
+  --sp-dur: 200ms;
+  --sp-dock-h: calc(5rem + env(safe-area-inset-bottom, 0px)); /* dock 64 px + jarak 16 px; R4 boleh mengisi ulang */
+
+  --r1-focus: color-mix(in oklab, var(--sp-brand-deep) 100%, transparent);
+  --r1-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
+}
+
+/* ===== Token kontrak (gelap) ===== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sp-canvas: #07181f; /* = THEME_COLOR gelap di rebrand.ts */
+    --sp-paper: #0d2229;
+    --sp-paper-2: #12303a;
+    --sp-glass: rgb(14 36 44 / 0.55);
+    --sp-glass-strong: rgb(14 36 44 / 0.8);
+    --sp-edge: rgb(255 255 255 / 0.12);
+    --sp-line: rgb(255 255 255 / 0.09);
+
+    --sp-ink: #e8f5f7;
+    --sp-ink-2: #a8c4cc;
+    --sp-ink-3: #86a6af;
+
+    --sp-shadow-1: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 28px -12px rgb(0 0 0 / 0.55);
+    --sp-shadow-2: 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 40px -12px rgb(0 0 0 / 0.65);
+    --sp-shadow-3: 0 4px 10px rgb(0 0 0 / 0.4), 0 30px 70px -18px rgb(0 0 0 / 0.75);
+
+    --r1-focus: var(--sp-brand);
+  }
+}
+
+/* ===== Fallback: kaca jadi solid ===== (harus setelah blok gelap agar menang)
+ * Tanpa dukungan backdrop-filter (termasuk -webkit-), atau pengguna meminta transparansi dikurangi. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --sp-glass: var(--sp-paper-2);
+    --sp-glass-strong: var(--sp-paper-2);
+    --sp-blur: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --sp-glass: var(--sp-paper-2);
+    --sp-glass-strong: var(--sp-paper-2);
+    --sp-blur: none;
+  }
+}
+
+/* ===== Gerak dikurangi: animasi masuk mati, transisi hampir seketika (spinner tetap jalan) ===== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sp-dur: 0.01ms;
+    --animate-fade-in: none;
+    --animate-slide-in: none;
+    --animate-pop: none;
+  }
+}
+
+/* ===== Utilitas kontrak ===== */
+@utility sp-glass {
+  background-color: var(--sp-glass);
+  -webkit-backdrop-filter: var(--sp-blur);
+  backdrop-filter: var(--sp-blur);
+  box-shadow: inset 0 1px 0 var(--sp-edge), var(--sp-shadow-2);
+}
+@utility sp-glass-strong {
+  background-color: var(--sp-glass-strong);
+  -webkit-backdrop-filter: var(--sp-blur);
+  backdrop-filter: var(--sp-blur);
+  box-shadow: inset 0 1px 0 var(--sp-edge), var(--sp-shadow-3);
+}
+@utility sp-paper {
+  background-color: var(--sp-paper);
+  box-shadow: var(--sp-shadow-1);
+}
+@utility sp-paper-2 {
+  background-color: var(--sp-paper-2);
+  box-shadow: var(--sp-shadow-2);
+}
+@utility sp-pill {
+  border-radius: var(--sp-r-pill);
+}
+/* Glow fokus 3 px. Pakai outline (bukan box-shadow) agar tidak menimpa bayangan sp-glass/sp-paper. */
+@utility sp-focus {
+  &:focus-visible,
+  &:is(input, textarea, select):focus {
+    outline: 3px solid var(--r1-focus);
+    outline-offset: 1px;
+  }
+}
+
+/* ===== Dasar halaman ===== */
+@layer base {
+  /* Heading rapat; utilitas tracking-* tetap menang karena berada di layer utilities. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Ikon lucide (class "lucide lucide-*" dari lucide-react): stroke 1.6 menggantikan atribut stroke-width. */
+svg.lucide {
+  stroke-width: 1.6;
+}
+
+/* Latar: kanvas + mesh 3 titik + grain halus dalam satu layer fixed (tanpa blur, tanpa repaint saat scroll).
+ * `html body` (spesifisitas lebih tinggi) mengalahkan `body` di glass.css, yang dimuat sesudah file ini. */
+html body {
+  background-color: var(--sp-canvas);
+  background-image: none;
+}
+html body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--r1-grain), radial-gradient(48rem 34rem at 6% -8%, rgb(44 217 189 / 0.34), transparent 70%),
+    radial-gradient(44rem 34rem at 100% 2%, rgb(40 178 227 / 0.3), transparent 70%),
+    radial-gradient(60rem 38rem at 45% 115%, rgb(26 99 181 / 0.16), transparent 70%);
+  background-size: 160px 160px, auto, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+}
+@media (prefers-color-scheme: dark) {
+  html body::before {
+    background-image: var(--r1-grain), radial-gradient(48rem 34rem at 6% -8%, rgb(44 217 189 / 0.18), transparent 70%),
+      radial-gradient(44rem 34rem at 100% 2%, rgb(40 178 227 / 0.2), transparent 70%),
+      radial-gradient(60rem 38rem at 45% 115%, rgb(26 99 181 / 0.24), transparent 70%);
+  }
+}
