@@ -1,9 +1,8 @@
 /*
- * Postflare 1.0: tema liquid glass, toska-biru (Agent B, docs/agent-b.md).
- * Dimuat dari theme.css SESUDAH src/index.css. Semua aturan di sini tanpa @layer,
- * jadi menang atas utilitas Tailwind (yang ada di @layer utilities). Akibatnya setiap
- * aturan harus menangani mode terang dan gelap sendiri (lewat variabel di bawah).
- * Mode gelap mengikuti prefers-color-scheme; tidak ada toggle.
+ * Permukaan sisa (2.0.6, R7): class mentah upstream yang belum lewat primitif custom/ui/*.
+ * Dimuat dari theme.css SESUDAH tokens.css. Tanpa @layer, jadi menang atas utilitas Tailwind.
+ * Konten = "kertas" opak tanpa blur dan tanpa ring (PLAN 3). Kaca hanya untuk bar yang melayang.
+ * Terang/gelap dan fallback solid ikut token --sp-* di tokens.css.
  */
 
 /* ===== 1.0.3 Warna brand =====
@@ -35,17 +34,14 @@
 }
 
 /*
- * Gradasi "from-brand-500 to-rose-600" (Layout.tsx: banner demo, tombol New post;
- * teks putih di atasnya) dan "from-brand-50 to-rose-50" (DashboardPage). Hanya
+ * Gradasi "from-brand-500 to-rose-600" (teks putih di atasnya) dan "from-brand-50 to-rose-50" (DashboardPage). Hanya
  * --tw-gradient-to yang diganti; token rose global tidak disentuh.
  * Selector: .to-rose-600, .to-rose-50, .dark:to-rose-950/30 (class gradasi itu sendiri).
  */
 .to-rose-600 { --tw-gradient-to: var(--pf-biru-dalam); }
 .to-rose-50 { --tw-gradient-to: #e0f0fb; }
-/* Badge "Coming soon" di dalam banner gradasi (Layout.tsx): teks rose-600 -> biru. */
-.bg-gradient-to-r .text-rose-600 { color: var(--pf-biru-dalam); }
 
-/* Ikon logo (src/components/Logo.tsx, dipakai Wordmark di sidebar dan AuthPage): kotak
+/* Ikon logo (src/components/Logo.tsx, dipakai Wordmark dan AuthPage): kotak
  * SVG inline fill="#FF500A" (oranye). CSS fill menang atas atribut presentasi.
  * Glyph krem #FFFBF5 di atas brand-500 = 4.6:1. Bentuk logo tidak diubah.
  * Selector: svg > rect[fill="#FF500A"]. favicon.svg (public/) di luar jangkauan CSS. */
@@ -67,186 +63,102 @@ svg:has(> rect[fill="#FF500A" i]) > rect { fill: transparent; }
   :root { --viz-series-2: #1fae8c; }
 }
 
-/* ===== 1.0.4 / 1.0.5 Variabel permukaan (terang) ===== */
-:root {
-  --g-bg: rgb(255 255 255 / 0.68);        /* kartu, sidebar, header */
-  --g-bg-strong: rgb(255 255 255 / 0.80); /* dropdown, dialog, drawer, toast */
-  --g-solid: rgb(255 255 255 / 0.93);     /* tabel, input, editor, preview */
-  --g-opaque: #ffffff;                    /* header tabel sticky */
-  --g-edge: rgb(255 255 255 / 0.85);      /* tepi terang bagian atas */
-  --g-line: rgb(8 70 90 / 0.12);          /* garis tipis pengganti ring */
-  --g-shadow: 0 1px 2px rgb(0 50 70 / 0.05), 0 10px 28px -10px rgb(0 70 95 / 0.20);
-  --g-blur: blur(16px) saturate(1.5);
-}
-
 @media (prefers-color-scheme: dark) {
-  :root {
-    --g-bg: rgb(24 24 27 / 0.58);
-    --g-bg-strong: rgb(24 24 27 / 0.78);
-    --g-solid: rgb(24 24 27 / 0.92);
-    --g-opaque: #18181b;
-    --g-edge: rgb(255 255 255 / 0.12);
-    --g-line: rgb(255 255 255 / 0.10);
-    --g-shadow: 0 1px 2px rgb(0 0 0 / 0.30), 0 12px 32px -10px rgb(0 0 0 / 0.55);
-  }
   .to-rose-50,
   .dark\:to-rose-950\/30 { --tw-gradient-to: color-mix(in oklab, #0a2a4a 30%, transparent); }
 }
 
-/* ===== 1.0.4 Latar halaman: gradasi toska ke biru, statis =====
- * Selector: body (class bg-zinc-50 di @layer base kalah dari aturan ini).
- */
-body {
-  background-color: #d3eef6;
-  background-image:
-    radial-gradient(60rem 38rem at 8% -8%, rgb(44 217 189 / 0.30), transparent 70%),
-    radial-gradient(52rem 38rem at 100% 0%, rgb(40 178 227 / 0.26), transparent 70%),
-    linear-gradient(135deg, #d6f6ef 0%, #d3eef8 52%, #c8e2f7 100%);
-  background-attachment: fixed;
-}
-@media (prefers-color-scheme: dark) {
-  body {
-    background-color: #07181f;
-    background-image:
-      radial-gradient(60rem 38rem at 8% -8%, rgb(44 217 189 / 0.16), transparent 70%),
-      radial-gradient(52rem 38rem at 100% 0%, rgb(40 178 227 / 0.18), transparent 70%),
-      linear-gradient(135deg, #06171c 0%, #071d29 52%, #0a1a31 100%);
-  }
-}
+:root { --r7-tint: color-mix(in oklab, var(--sp-ink) 5%, transparent); }
 
-/* ===== Permukaan kaca =====
- * Dipakai: transparan + backdrop-filter, tepi terang tipis (inset), garis tipis, bayangan halus.
- * Tidak ada backdrop-filter pada pembungkus elemen fixed: sidebar (aside.fixed) sendiri
- * fixed dan isinya tidak punya elemen fixed; Dialog/Drawer/lightbox memakai createPortal;
- * Toast: wrapper fixed-nya TIDAK diberi filter, hanya kartu toast di dalamnya.
- */
-
-/* Sidebar desktop: aside.fixed.w-64 | drawer mobile: aside.absolute.w-72 (Layout.tsx) */
-aside.fixed.w-64,
-aside.absolute.w-72 {
-  background-color: var(--g-bg);
-  -webkit-backdrop-filter: var(--g-blur);
-  backdrop-filter: var(--g-blur);
-  border-color: var(--g-line);
-  box-shadow: inset -1px 0 0 var(--g-edge), var(--g-shadow);
-}
-aside.absolute.w-72 { background-color: var(--g-bg-strong); }
-
-/* Header mobile: header.sticky.h-14 (Layout.tsx) */
-header.sticky.h-14 {
-  background-color: var(--g-bg);
-  -webkit-backdrop-filter: var(--g-blur);
-  backdrop-filter: var(--g-blur);
-  border-color: var(--g-line);
-  box-shadow: inset 0 -1px 0 var(--g-edge);
-}
-
-/* Kartu: .rounded-xl.bg-white.ring-1 (Card di ui/Misc.tsx, kontainer Calendar, section
- * composer, AppPicker, PlaybookPicker, PricingCards) dan .rounded-2xl.bg-white.ring-1
- * (kartu login di AuthPage). Toggle/tombol tidak kena: mereka tidak punya ketiga class itu. */
-.rounded-xl.bg-white.ring-1,
+/* ===== Kartu kertas (kalender, composer, picker, media, support, login) ===== */
+.rounded-xl.bg-white.ring-1:not([class*=" ring-brand"]),
 .rounded-2xl.bg-white.ring-1 {
-  background-color: var(--g-bg);
-  -webkit-backdrop-filter: var(--g-blur);
-  backdrop-filter: var(--g-blur);
-  box-shadow: 0 0 0 1px var(--g-line), inset 0 1px 0 var(--g-edge), var(--g-shadow);
+  background-color: var(--sp-paper);
+  box-shadow: var(--sp-shadow-1);
+}
+[role="dialog"] .rounded-xl.bg-white.ring-1:not([class*=" ring-brand"]) {
+  background-color: var(--r7-tint);
+  box-shadow: none;
 }
 
-/* Bar aksi sticky di AccountsPage: .sticky.rounded-xl yang class-nya memuat bg-white/95 */
-.sticky.rounded-xl[class*="bg-white/"] {
-  background-color: var(--g-bg-strong);
-  -webkit-backdrop-filter: var(--g-blur);
-  backdrop-filter: var(--g-blur);
-  box-shadow: 0 0 0 1px var(--g-line), inset 0 1px 0 var(--g-edge), var(--g-shadow);
+/* ===== Kotak netral di dalam kartu: beda tone, tanpa ring ===== */
+.rounded-xl.ring-1[class*=" ring-zinc-200"]:not(.bg-white):not(.sticky) {
+  background-color: var(--r7-tint);
+  box-shadow: none;
 }
-
-/* Dropdown (ui/Menu.tsx, switcher workspace di Layout.tsx) dan toast (ui/Toast.tsx):
- * .animate-pop.bg-white. Dialog juga ber-animate-pop; dialog diatur lebih spesifik di bawah. */
-.animate-pop.bg-white {
-  background-color: var(--g-bg-strong);
-  -webkit-backdrop-filter: var(--g-blur);
-  backdrop-filter: var(--g-blur);
-  box-shadow: 0 0 0 1px var(--g-line), inset 0 1px 0 var(--g-edge), var(--g-shadow);
+:is(button, a).rounded-xl.ring-1[class*=" ring-zinc-200"]:not(.bg-white):hover {
+  background-color: color-mix(in oklab, var(--sp-ink) 9%, transparent);
 }
+/* Kotak status: warna latar asli, ring dibuang. Ring merah (error) tetap. */
+.rounded-xl.ring-1:is([class*=" ring-amber-"], [class*=" ring-sky-"], [class*=" ring-emerald-"]) { box-shadow: none; }
 
-/* Dialog dan drawer: [role="dialog"].bg-white (ui/Dialog.tsx). Lightbox media tidak kena
- * (bg-black/90, tanpa bg-white). */
-[role="dialog"].bg-white {
-  background-color: var(--g-bg-strong);
-  -webkit-backdrop-filter: var(--g-blur);
-  backdrop-filter: var(--g-blur);
-  box-shadow: 0 0 0 1px var(--g-line), inset 0 1px 0 var(--g-edge), 0 24px 60px -12px rgb(0 40 60 / 0.35);
-}
-/* Kartu di dalam dialog/drawer tidak perlu blur lagi (tidak ada yang di-blur di belakangnya). */
-[role="dialog"] .rounded-xl.bg-white.ring-1 {
-  background-color: var(--g-solid);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: 0 0 0 1px var(--g-line);
-}
-
-/* ===== Permukaan lebih solid: tabel, input, editor composer =====
- * Harus SESUDAH aturan kaca di atas (spesifisitas sama atau lebih tinggi).
- */
-
-/* Input: input|textarea|select.bg-white (ui/Form.tsx, SchedulePicker). Ring bawaan
- * (ring-1 ring-inset, focus:ring-2) tidak disentuh. */
-input.bg-white,
-textarea.bg-white,
-select.bg-white { background-color: var(--g-solid); }
-input.bg-white:disabled,
-textarea.bg-white:disabled,
-select.bg-white:disabled { background-color: var(--g-bg); }
-
-/* Editor composer: ItemEditor.tsx (wrapper .rounded-xl.bg-white.ring-1 dengan
- * focus-within:ring-brand-500). Ring fokus brand dipasang ulang karena box-shadow
- * kartu menimpa ring utilitas. */
-.rounded-xl.bg-white.ring-1[class*="focus-within:ring"] {
-  background-color: var(--g-solid);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: 0 0 0 1px var(--g-line);
+/* ===== Editor composer dan preview post ===== */
+.rounded-xl.bg-white.ring-1[class*="focus-within:ring"],
+.rounded-xl.bg-white.text-zinc-900.ring-1 {
+  background-color: var(--sp-paper-2);
+  box-shadow: var(--sp-shadow-1);
 }
 .rounded-xl.bg-white.ring-1[class*="focus-within:ring"]:focus-within {
-  box-shadow: 0 0 0 2px var(--color-brand-500, #00808a);
+  box-shadow: 0 0 0 2px var(--r1-focus);
 }
 
-/* Preview post (posts/PlatformPreview.tsx): .rounded-xl.bg-white.text-zinc-900.ring-1 */
-.rounded-xl.bg-white.text-zinc-900.ring-1 {
-  background-color: var(--g-solid);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: 0 0 0 1px var(--g-line);
+/* ===== Chip kalender, kode salin, tombol cepat jadwal ===== */
+.rounded-md.bg-white.ring-1 {
+  background-color: var(--sp-paper-2);
+  box-shadow: 0 1px 2px rgb(0 40 60 / 0.12);
+}
+button.rounded-md.ring-1[class*=" ring-zinc-200"]:not(.bg-white) {
+  background-color: var(--r7-tint);
+  border-radius: var(--sp-r-pill);
+  box-shadow: none;
 }
 
-/* Chip post di Calendar: .rounded-md.bg-white.ring-1 (hover ring tetap dari utilitas) */
-.rounded-md.bg-white.ring-1 { background-color: var(--g-solid); }
+/* ===== Input mentah: filled, fokus glow; ring merah (error) tidak disentuh ===== */
+:is(input:not([type="checkbox"], [type="radio"]), textarea, select).bg-white:not([class*=" ring-red"]) {
+  background-color: color-mix(in oklab, var(--sp-ink) 6%, var(--sp-paper-2));
+  border-radius: var(--sp-r-field);
+  box-shadow: none;
+}
+:is(input:not([type="checkbox"], [type="radio"]), textarea, select).bg-white:focus {
+  outline: 3px solid var(--r1-focus);
+  outline-offset: 1px;
+}
 
-/* Tabel: table, dan header sticky thead.sticky.bg-white (AnalyticsPage) yang harus opak
- * karena baris lewat di bawahnya. */
-table {
-  background-color: var(--g-solid);
-  border-radius: inherit;
-}
-thead.sticky.bg-white { background-color: var(--g-opaque); }
+/* ===== Tabel: pemisah tonal; header sticky tetap opak ===== */
+table :is(thead, tbody, tr) { border-color: var(--sp-line); }
+tbody tr:hover { background-color: var(--r7-tint); }
+:is(thead, th, td).sticky.bg-white,
+:is(th, td).bg-white.sticky { background-color: var(--sp-paper); }
+thead.sticky.bg-white { background-color: var(--sp-paper); }
 
-/* ===== 1.0.5 Fallback: permukaan solid =====
- * Tanpa dukungan backdrop-filter (termasuk awalan -webkit-), atau pengguna meminta
- * transparansi dikurangi. Harus paling akhir agar menang atas variabel mode gelap.
- */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root {
-    --g-bg: var(--g-opaque);
-    --g-bg-strong: var(--g-opaque);
-    --g-solid: var(--g-opaque);
-    --g-blur: none;
-  }
+/* ===== Bar aksi sticky (AccountsPage): melayang, jadi kaca, di bawah top bar ===== */
+.sticky.rounded-xl[class*="bg-white/"] {
+  top: calc(var(--banner, 0px) + 3.5rem + env(safe-area-inset-top, 0px));
+  background-color: var(--sp-glass-strong);
+  -webkit-backdrop-filter: var(--sp-blur);
+  backdrop-filter: var(--sp-blur);
+  box-shadow: inset 0 1px 0 var(--sp-edge), var(--sp-shadow-2);
 }
-@media (prefers-reduced-transparency: reduce) {
-  :root {
-    --g-bg: var(--g-opaque);
-    --g-bg-strong: var(--g-opaque);
-    --g-solid: var(--g-opaque);
-    --g-blur: none;
-  }
+
+/* ===== Overlay seret MediaPage: sidebar sudah tidak ada ===== */
+.pointer-events-none.fixed.inset-0[class*="lg:left-64"] { left: 0; }
+
+/* ===== 2.0.7 Halaman publik: AuthShell (dipakai Auth, Signup, Invite, Apply, MagicLink, Verify) ===== */
+.relative.flex.min-h-screen.items-center {
+  min-height: 100dvh;
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
 }
+/* Sorot oranye upstream: latar sudah dari mesh di tokens.css. */
+.min-h-screen > .pointer-events-none.absolute.-z-10 { display: none; }
+.min-h-screen .rounded-2xl.bg-white.ring-1 { box-shadow: var(--sp-shadow-3); }
+.min-h-screen nav[aria-label="Legal"] { flex-wrap: wrap; }
+.min-h-screen nav[aria-label="Legal"] a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+/* FormError: kuning tanpa ring; merah tetap ber-ring (status error). */
+p[role="alert"].rounded-lg.ring-1.bg-amber-50 { box-shadow: none; }
+
+/* Footer buatan pemanggil di dialog/drawer (Gate, PostDrawer): garis ikut token. */
+[role="dialog"] .border-t { border-color: var(--sp-line); }

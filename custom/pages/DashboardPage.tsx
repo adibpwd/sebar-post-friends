@@ -81,7 +81,7 @@ export function DashboardPage() {
       />
 
       {reconnect.length > 0 && (
-        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-900">
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
           <AlertTriangle className="size-5 shrink-0 text-amber-500" />
           <span className="flex-1">
             <strong className="font-semibold">{reconnect.map((a) => a.name).join(", ")}</strong> {reconnect.length === 1 ? "needs" : "need"} to be reconnected. Scheduled posts for{" "}
@@ -94,7 +94,7 @@ export function DashboardPage() {
       )}
 
       {canRead && !!o?.counts.needs_check && (
-        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-900">
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
           <AlertTriangle className="size-5 shrink-0 text-amber-500" />
           <span className="flex-1">
             <strong className="font-semibold">
@@ -110,7 +110,7 @@ export function DashboardPage() {
 
       {showChecklist && (
         <Card className="mb-6 overflow-hidden">
-          <div className="border-b border-zinc-100 bg-gradient-to-r from-brand-50 to-rose-50 px-5 py-4 dark:border-zinc-800 dark:from-brand-950/40 dark:to-rose-950/30">
+          <div className="border-b border-zinc-100 bg-brand-50 px-5 py-4 dark:border-zinc-800 dark:bg-brand-950/40">
             <h2 className="text-sm font-semibold">Get started</h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
               {steps.filter((s) => s.done).length} of {steps.length} done.{steps.length === 3 ? " Three steps to your first scheduled post." : ""}
@@ -131,8 +131,8 @@ export function DashboardPage() {
                       <Link
                         to={s.to}
                         className={cn(
-                          "inline-flex h-8 items-center gap-1 rounded-md px-3 text-xs font-medium",
-                          current ? "bg-brand-600 text-white hover:bg-brand-700" : "text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-50 dark:text-zinc-300 dark:ring-zinc-700 dark:hover:bg-zinc-800",
+                          "inline-flex h-10 items-center gap-1 rounded-full px-4 text-xs font-medium",
+                          current ? "bg-brand-600 text-white hover:bg-brand-700" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700",
                         )}
                       >
                         {s.cta}
@@ -155,15 +155,20 @@ export function DashboardPage() {
         </Card>
       ) : (
       <>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {stats.map((s) => (
-          <Link key={s.key} to={`/posts?status=${s.key}`} className="group">
-            <Card className="flex items-center gap-4 p-4 transition group-hover:ring-zinc-300 dark:group-hover:ring-zinc-700">
-              <div className={cn("flex size-10 items-center justify-center rounded-lg", s.color)}>
+      <div className="grid grid-cols-3 gap-3 sm:gap-4 lg:grid-cols-5">
+        {stats.map((s, i) => (
+          <Link key={s.key} to={`/posts?status=${s.key}`} className={cn("group rounded-xl", i === 0 && "col-span-3 lg:col-span-2")}>
+            <Card
+              className={cn(
+                "flex h-full gap-3 p-4 transition group-hover:-translate-y-0.5",
+                i === 0 ? "items-center sm:p-6" : "flex-col items-start sm:flex-row sm:items-center",
+              )}
+            >
+              <div className={cn("flex shrink-0 items-center justify-center rounded-full", i === 0 ? "size-14" : "size-10", s.color)}>
                 <s.icon className="size-5" />
               </div>
               <div>
-                {o ? <p className="text-2xl font-semibold tabular-nums tracking-tight">{o.counts[s.key] ?? 0}</p> : <Skeleton className="mb-1 h-7 w-10" />}
+                {o ? <p className={cn("font-semibold tabular-nums tracking-tight", i === 0 ? "text-4xl" : "text-2xl")}>{o.counts[s.key] ?? 0}</p> : <Skeleton className="mb-1 h-7 w-10" />}
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">{s.label}</p>
               </div>
             </Card>
@@ -173,8 +178,8 @@ export function DashboardPage() {
 
       {showAnalytics && <AnalyticsTile />}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card className="min-w-0">
+      <div className="mt-6 grid items-start gap-4 lg:grid-cols-12">
+        <Card className="min-w-0 lg:col-span-7">
           <CardHeader
             title="Upcoming"
             description="Next scheduled posts"
@@ -220,7 +225,7 @@ export function DashboardPage() {
           )}
         </Card>
 
-        <Card className="min-w-0">
+        <Card className="min-w-0 lg:col-span-5">
           <CardHeader
             title="Recent results"
             description="Latest published and failed posts"
