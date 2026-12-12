@@ -27,14 +27,17 @@ done
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$script_dir/.."
 
-echo "==> [1/4] tsc -b"
+echo "==> [1/5] pastikan kode di luar custom/ tidak berubah"
+custom/check-core-untouched.sh
+
+echo "==> [2/5] tsc -b"
 npx tsc -b
 
-echo "==> [2/4] typecheck custom/"
+echo "==> [3/5] typecheck custom/"
 npx tsc -p custom/tsconfig.json --noEmit
 
-echo "==> [3/4] vite build (custom)"
+echo "==> [4/5] vite build (custom)"
 npx vite build --config custom/vite.config.ts
 
-echo "==> [4/4] wrangler deploy ${wrangler_args[*]:-}"
+echo "==> [5/5] wrangler deploy ${wrangler_args[*]:-}"
 npx wrangler deploy ${wrangler_args[@]+"${wrangler_args[@]}"}
