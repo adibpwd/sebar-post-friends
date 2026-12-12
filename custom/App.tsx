@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Navigate, Route, Routes, useNavigate } from "react-router";
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { Gate, InstanceGate } from "../src/components/Gate";
 import { Layout } from "./Layout";
 import { Logo } from "../src/components/Logo";
@@ -33,6 +33,9 @@ import { VerifySignupPage } from "../src/pages/VerifySignupPage";
 import { ProfilePage } from "../src/pages/ProfilePage";
 import { InstanceSettingsPage } from "../src/pages/SettingsPage";
 
+/** Styleguide hanya ada saat DEV; di build produksi import-nya ikut terbuang. */
+const Styleguide = import.meta.env.DEV ? lazy(() => import("./dev/Styleguide")) : null;
+
 /** Same-origin path from `?next=` (used to come back to an invitation after signing in). */
 function nextPath(): string {
   const next = new URLSearchParams(window.location.search).get("next");
@@ -43,6 +46,7 @@ export function App() {
   const [status, setStatus] = useState<AuthStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const check = useCallback(() => {
     api.auth
@@ -80,7 +84,12 @@ export function App() {
   return (
     <ToastProvider>
       <ConfirmProvider>
-        {error && !status ? (
+        {Styleguide && pathname === "/__ui" ? (
+          // Tanpa login dan tanpa menunggu API, supaya bisa dipakai iterasi tampilan.
+          <Suspense fallback={<Splash />}>
+            <Styleguide />
+          </Suspense>
+        ) : error && !status ? (
           <Splash>
             <p className="text-sm text-zinc-500">Cannot reach the server: {error}</p>
             <button className="mt-3 text-sm font-medium text-brand-600" onClick={check}>
