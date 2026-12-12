@@ -4,7 +4,7 @@
  * 1. Teks yang tampil (string literal, template, teks JSX) di src/, shared/ dan custom/:
  *    "Postflare" -> APP_NAME, "workspace(s)" -> WORKSPACE_WORD. Kode tidak tersentuh: string tanpa spasi
  *    (key API, permission "workspace.manage", cache key) dilewati, kecuali label persis "Workspace(s)".
- * 2. src/components/Logo.tsx dialihkan ke custom/Logo.tsx.
+ * 2. Modul di custom/aliases.ts (Logo, primitif UI, DashboardPage) dialihkan ke penggantinya di custom/.
  * 3. Profile: section iPhone, CLI dan API & MCP dihapus (cocok persis; kalau tidak ketemu, build gagal).
  * 4. Judul tab dan favicon di hasil build diganti; landing upstream di-rebrand oleh custom/landing.ts.
  *
@@ -12,15 +12,17 @@
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import ts from "typescript";
 import type { Plugin } from "vite";
+import { ALIASES } from "./aliases";
 import { APP_NAME, WORKSPACE_WORD } from "./brand";
 import { brandLanding } from "./landing";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const SRC_LOGO = join(root, "src/components/Logo.tsx");
-const CUSTOM_LOGO = join(root, "custom/Logo.tsx");
+const ALIAS_BY_PATH = new Map(ALIASES.map((a) => [a.from, a.to]));
+/** Saringan murah sebelum resolve: hanya import yang nama file-nya ada di tabel alias. */
+const ALIAS_NAMES = new Set(ALIASES.map((a) => basename(a.from, ".tsx")));
 
 /** Teks yang sengaja tetap "Postflare": nama workflow GitHub yang memang ada di repo. */
 const KEEP_POSTFLARE = [/Postflare update/];
@@ -86,20 +88,19 @@ export function rewriteSource(code: string, id: string): string {
 }
 
 export function rebrand(): Plugin {
-  let logoHits = 0;
+  const aliased = new Set<string>();
   const removed = new Set<number>();
   return {
     name: "custom-rebrand",
     enforce: "pre",
     applyToEnvironment: (env) => env.name === "client",
     async resolveId(source, importer, options) {
-      if (!importer || !/\bLogo(\.tsx)?$/.test(source) || importer === CUSTOM_LOGO) return null;
+      if (!importer || !ALIAS_NAMES.has(basename(source, ".tsx"))) return null;
       const r = await this.resolve(source, importer, { ...options, skipSelf: true });
-      if (r?.id === SRC_LOGO) {
-        logoHits++;
-        return CUSTOM_LOGO;
-      }
-      return null;
+      const to = r && ALIAS_BY_PATH.get(r.id);
+      if (!to || importer === to) return null;
+      aliased.add(r.id);
+      return to;
     },
     transform(code, id) {
       const file = id.split("?")[0];
@@ -122,7 +123,10 @@ export function rebrand(): Plugin {
     },
     generateBundle() {
       if (this.environment.mode !== "build") return;
-      if (logoHits === 0) this.error("rebrand: import Logo tidak pernah dialihkan ke custom/Logo.tsx");
+      const unused = ALIASES.filter((a) => !aliased.has(a.from)).map((a) => a.from);
+      if (unused.length) this.error(`rebrand: alias tidak pernah terpakai: ${unused.join(", ")}`);
+      const leaked = [...this.getModuleIds()].filter((id) => ALIAS_BY_PATH.has(id.split("?")[0]));
+      if (leaked.length) this.error(`rebrand: modul asli masih ikut ter-bundle: ${leaked.join(", ")}`);
       const missing = REMOVALS.filter((_, i) => !removed.has(i)).map(([f, t]) => `${f}: ${t.trim()}`);
       if (missing.length) this.error(`rebrand: blok tidak dihapus: ${missing.join(", ")}`);
     },
