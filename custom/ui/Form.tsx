@@ -10,7 +10,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
   { className, invalid, ...rest },
   ref,
 ) {
-  return <input ref={ref} className={cn(inputClass, "h-10", invalid && "sp-field-invalid", className)} {...rest} />;
+  return <input ref={ref} className={cn(inputClass, "h-10 max-sm:h-11 pointer-coarse:h-11", invalid && "sp-field-invalid", className)} {...rest} />;
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }>(
@@ -25,7 +25,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
 ) {
   return (
     <div className={cn("relative", className)}>
-      <select ref={ref} className={cn(inputClass, "h-10 appearance-none pr-8")} {...rest}>
+      <select ref={ref} className={cn(inputClass, "h-10 max-sm:h-11 pointer-coarse:h-11 appearance-none pr-8")} {...rest}>
         {children}
       </select>
       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[color:var(--sp-ink-3)]" />
@@ -99,7 +99,7 @@ export function Switch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "sp-switch sp-pill sp-focus relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "sp-switch sp-pill sp-focus relative inline-flex max-sm:before:absolute max-sm:before:-inset-x-1 max-sm:before:-inset-y-3 max-sm:before:content-[''] pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1 pointer-coarse:before:-inset-y-3 pointer-coarse:before:content-[''] h-5 w-9 shrink-0 cursor-pointer items-center transition-colors disabled:cursor-not-allowed disabled:opacity-50",
       )}
     >
       <span className={cn("inline-block size-4 rounded-full bg-white shadow transition-transform", checked ? "translate-x-4.5" : "translate-x-0.5")} />
@@ -116,7 +116,7 @@ export function Checkbox({ className, indeterminate, ...rest }: InputHTMLAttribu
     <input
       ref={ref}
       type="checkbox"
-      className={cn("sp-checkbox sp-focus size-4 rounded border-0", className)}
+      className={cn("sp-checkbox sp-focus size-4 max-sm:size-6 pointer-coarse:size-6 rounded border-0", className)}
       {...rest}
     />
   );

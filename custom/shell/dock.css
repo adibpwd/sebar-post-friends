@@ -901,6 +901,17 @@ html[data-sp-dock] {
   width: 14px;
   height: 14px;
 }
+/* Area sentuh 44 px di layar kecil / layar sentuh tanpa mengubah tampilan */
+@media (max-width: 639px), (pointer: coarse) {
+  .sp-banner-link {
+    position: relative;
+  }
+  .sp-banner-link::before {
+    content: "";
+    position: absolute;
+    inset: -8px -4px;
+  }
+}
 @media (hover: hover) {
   .sp-banner-link:hover {
     background: rgb(255 255 255 / 0.75);

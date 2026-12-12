@@ -150,7 +150,7 @@ export function Tabs<T extends string>({
           aria-selected={value === t.value}
           onClick={() => onChange(t.value)}
           className={cn(
-            "sp-pill sp-focus inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors",
+            "sp-pill sp-focus inline-flex items-center gap-1.5 px-3 py-1.5 max-sm:py-3 pointer-coarse:py-3 text-sm font-medium transition-colors",
             value === t.value ? "sp-tab-active" : "sp-tab-inactive",
           )}
         >
@@ -181,7 +181,7 @@ export function CopyButton({ text, label = "Copy", className, inverted }: { text
         setTimeout(() => setDone(false), 1500);
       }}
       className={cn(
-        "sp-pill sp-focus inline-flex h-8 shrink-0 items-center gap-1.5 px-3 text-xs font-medium transition-colors",
+        "sp-pill sp-focus inline-flex h-8 max-sm:h-11 pointer-coarse:h-11 shrink-0 items-center gap-1.5 px-3 text-xs font-medium transition-colors",
         inverted ? "bg-zinc-800 text-zinc-200 hover:bg-zinc-700" : "sp-paper-2 text-[color:var(--sp-ink-2)] hover:text-[color:var(--sp-ink)]",
         className,
       )}
