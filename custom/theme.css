@@ -1,3 +1,6 @@
 @import "../src/index.css";
+@import "./tokens.css";
 @import "./glass.css";
 @source "./";
+/* Brief dan status agent memuat nama class sebagai contoh: jangan ikut jadi CSS. */
+@source not "./docs";

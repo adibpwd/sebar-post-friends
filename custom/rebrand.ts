@@ -6,18 +6,21 @@
  *    (key API, permission "workspace.manage", cache key) dilewati, kecuali label persis "Workspace(s)".
  * 2. Modul di custom/aliases.ts (Logo, primitif UI, DashboardPage) dialihkan ke penggantinya di custom/.
  * 3. Profile: section iPhone, CLI dan API & MCP dihapus (cocok persis; kalau tidak ketemu, build gagal).
- * 4. Judul tab dan favicon di hasil build diganti; landing upstream di-rebrand oleh custom/landing.ts.
+ * 4. Judul tab dan favicon di hasil build diganti; ditambah viewport-fit=cover dan theme-color.
+ * 5. Hook writeBundle: buildLanding (custom/landing/) dan applyFingerprint (custom/fingerprint/).
  *
  * Hanya environment "client". Worker (Privacy/Terms, email, pesan error API) tidak diubah.
  */
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { basename, join } from "node:path";
 import ts from "typescript";
 import type { Plugin } from "vite";
 import { ALIASES } from "./aliases";
 import { APP_NAME, WORKSPACE_WORD } from "./brand";
-import { brandLanding } from "./landing";
+import { applyFingerprint } from "./fingerprint/index";
+// "./landing" saja akan mengenai landing.ts lama.
+import { buildLanding } from "./landing/index";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const ALIAS_BY_PATH = new Map(ALIASES.map((a) => [a.from, a.to]));
@@ -26,6 +29,21 @@ const ALIAS_NAMES = new Set(ALIASES.map((a) => basename(a.from, ".tsx")));
 
 /** Teks yang sengaja tetap "Postflare": nama workflow GitHub yang memang ada di repo. */
 const KEEP_POSTFLARE = [/Postflare update/];
+
+/** Warna bar browser, sama dengan warna dasar body di glass.css. */
+const THEME_COLOR = { light: "#d3eef6", dark: "#07181f" };
+
+/** Tag index.html upstream yang diganti: [asli, pengganti]. */
+const HTML_EDITS: Array<[string, string]> = [
+  ["<title>Postflare</title>", `<title>${APP_NAME}</title>`],
+  [
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+    [
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />',
+      ...Object.entries(THEME_COLOR).map(([mode, color]) => `<meta name="theme-color" media="(prefers-color-scheme: ${mode})" content="${color}" />`),
+    ].join("\n    "),
+  ],
+];
 
 /** Penghapusan blok: [akhiran path file, teks persis]. */
 const REMOVALS: Array<[string, string]> = [
@@ -117,9 +135,10 @@ export function rebrand(): Plugin {
       return out === code ? null : { code: out, map: null };
     },
     transformIndexHtml(html) {
-      const from = "<title>Postflare</title>";
-      if (!html.includes(from)) throw new Error(`rebrand: "${from}" tidak ditemukan di index.html (upstream berubah?)`);
-      return html.replace(from, `<title>${APP_NAME}</title>`);
+      return HTML_EDITS.reduce((out, [from, to]) => {
+        if (!out.includes(from)) throw new Error(`rebrand: "${from}" tidak ditemukan di index.html (upstream berubah?)`);
+        return out.replace(from, to);
+      }, html);
     },
     generateBundle() {
       if (this.environment.mode !== "build") return;
@@ -133,9 +152,8 @@ export function rebrand(): Plugin {
     writeBundle(options) {
       const dir = options.dir!;
       writeFileSync(join(dir, "favicon.svg"), readFileSync(join(root, "custom/favicon.svg")));
-      mkdirSync(join(dir, "landing"), { recursive: true });
-      const upstreamLanding = readFileSync(join(root, "public/landing/index.html"), "utf8");
-      writeFileSync(join(dir, "landing/index.html"), brandLanding(upstreamLanding, root));
+      buildLanding(root, dir);
+      applyFingerprint(dir);
     },
   };
 }
