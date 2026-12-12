@@ -2,8 +2,14 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { CheckCircle2, Info, X, XCircle } from "lucide-react";
 import { errorMessage, isPlanLimit } from "../../src/lib/api";
 import { cn } from "../../src/lib/format";
+import "./toast-b.css";
 
 type Kind = "success" | "error" | "info";
+const TONES = {
+  success: { Icon: CheckCircle2, chip: "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300" },
+  error: { Icon: XCircle, chip: "bg-red-500/15 text-red-700 dark:bg-red-400/15 dark:text-red-300" },
+  info: { Icon: Info, chip: "bg-sky-500/15 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300" },
+} as const;
 interface Toast {
   id: number;
   kind: Kind;
@@ -43,32 +49,35 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={api}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed right-4 top-4 z-[60] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2">
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            className="pointer-events-auto flex animate-pop items-start gap-3 rounded-xl bg-white p-3.5 shadow-lg ring-1 ring-zinc-200 dark:bg-zinc-800 dark:ring-zinc-700"
-          >
-            {t.kind === "success" ? (
-              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-500" />
-            ) : t.kind === "error" ? (
-              <XCircle className="mt-0.5 size-5 shrink-0 text-red-500" />
-            ) : (
-              <Info className="mt-0.5 size-5 shrink-0 text-sky-500" />
-            )}
-            <div className="min-w-0 flex-1">
-              <p className={cn("whitespace-pre-line break-words text-sm font-medium text-zinc-900 dark:text-zinc-50")}>{t.title}</p>
-              {t.description && <p className="mt-0.5 break-words text-sm text-zinc-500 dark:text-zinc-400">{t.description}</p>}
-            </div>
-            <button
-              onClick={() => dismiss(t.id)}
-              className="rounded p-0.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
-              aria-label="Dismiss"
+      {/* Atas kanan (desktop) / atas tengah (ponsel, jauh dari dock di bawah). z-60 sesuai kontrak. */}
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-[60] flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-4 sm:items-end sm:px-0"
+      >
+        {toasts.map((t) => {
+          const tone = TONES[t.kind];
+          return (
+            <div
+              key={t.id}
+              className="sp-glass spb-toast pointer-events-auto flex w-[min(380px,calc(100vw-2rem))] items-start gap-3 py-3 pl-3.5 pr-2.5 text-zinc-900 dark:text-zinc-50"
             >
-              <X className="size-4" />
-            </button>
-          </div>
-        ))}
+              <span className={cn("mt-px flex size-8 shrink-0 items-center justify-center rounded-full", tone.chip)}>
+                <tone.Icon className="size-[18px]" />
+              </span>
+              <div className="min-w-0 flex-1 pt-1">
+                <p className="whitespace-pre-line break-words text-sm font-medium leading-snug">{t.title}</p>
+                {t.description && <p className="mt-0.5 break-words text-sm text-zinc-600 dark:text-zinc-300">{t.description}</p>}
+              </div>
+              <button
+                onClick={() => dismiss(t.id)}
+                className="relative flex size-8 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-900/[0.07] hover:text-zinc-900 after:absolute after:-inset-1.5 after:content-[''] dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100"
+                aria-label="Dismiss"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </Ctx.Provider>
   );

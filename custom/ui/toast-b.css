@@ -1,0 +1,36 @@
+/*
+ * R3 (2.0.4b): Toast. Token dari docs/redesign/CONTRACT.md dengan nilai cadangan (lihat dialog-b.css).
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .spb-toast {
+    background-color: var(--sp-glass, rgb(255 255 255 / 0.84));
+    -webkit-backdrop-filter: var(--sp-blur, blur(20px) saturate(1.8));
+    backdrop-filter: var(--sp-blur, blur(20px) saturate(1.8));
+  }
+  @media (prefers-color-scheme: dark) {
+    .spb-toast { background-color: var(--sp-glass, rgb(22 30 36 / 0.82)); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .spb-toast {
+      background-color: var(--sp-glass, #fff);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+.spb-toast {
+  border-radius: var(--sp-r-card, 24px);
+  box-shadow: inset 0 1px 0 var(--sp-edge, rgb(255 255 255 / 0.7)), var(--sp-shadow-2, 0 12px 32px -10px rgb(0 60 80 / 0.28));
+  animation: spb-toast-in var(--sp-dur, 200ms) var(--sp-ease, cubic-bezier(0.2, 0.9, 0.3, 1.05)) both;
+}
+
+@keyframes spb-toast-in {
+  from { transform: translateY(-10px) scale(0.97); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spb-toast { animation: none; }
+}

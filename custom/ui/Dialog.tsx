@@ -1,8 +1,9 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "../../src/lib/format";
 import { IconButton } from "./Button";
+import "./dialog-b.css";
 
 const stack: symbol[] = [];
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -53,6 +54,15 @@ export function useOverlay(open: boolean, onClose: () => void, panel: React.RefO
   }, [open, panel]);
 }
 
+/** Tombol tutup: tampil 36 px, area sentuh 44 px. */
+function CloseButton({ onClose, className }: { onClose: () => void; className?: string }) {
+  return (
+    <IconButton label="Close" onClick={onClose} className={cn("relative shrink-0 after:absolute after:-inset-1 after:content-['']", className)}>
+      <X className="size-4" />
+    </IconButton>
+  );
+}
+
 export function Dialog({
   open,
   onClose,
@@ -73,41 +83,41 @@ export function Dialog({
   className?: string;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   useOverlay(open, onClose, panel);
   if (!open) return null;
-  const widths = { sm: "max-w-sm", md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-4xl", full: "max-w-[1400px]" };
+  // Lebar hanya dibatasi dari `sm`: di ponsel lembar bawah selalu selebar layar.
+  const widths = { sm: "sm:max-w-sm", md: "sm:max-w-lg", lg: "sm:max-w-2xl", xl: "sm:max-w-4xl", full: "sm:max-w-[1400px]" };
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <div className="absolute inset-0 animate-fade-in bg-zinc-950/40 backdrop-blur-[2px] dark:bg-black/60" onClick={onClose} />
+      <div className="spb-scrim absolute inset-0" onClick={onClose} />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative flex max-h-[92vh] w-full animate-pop flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl ring-1 ring-zinc-200 focus:outline-none sm:rounded-2xl dark:bg-zinc-900 dark:ring-zinc-800",
+          "sp-glass-strong spb-panel spb-dialog relative flex w-full flex-col overflow-hidden text-zinc-900 focus:outline-none dark:text-zinc-50",
           widths[size],
-          size === "full" && "h-full sm:h-[94vh] sm:max-h-[94vh]",
+          size === "full" && "spb-dialog-full",
           className,
         )}
       >
+        <div className="spb-handle" aria-hidden="true" />
         {title && (
-          <div className="flex items-start justify-between gap-4 border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
+          <div className="flex shrink-0 items-start justify-between gap-4 px-5 pb-3 pt-4 sm:px-6 sm:pt-6">
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">{title}</h2>
-              {description && <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>}
+              <h2 id={titleId} className="text-[17px] font-semibold leading-snug tracking-tight">
+                {title}
+              </h2>
+              {description && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{description}</p>}
             </div>
-            <IconButton label="Close" size="sm" onClick={onClose} className="-mr-1">
-              <X className="size-4" />
-            </IconButton>
+            <CloseButton onClose={onClose} className="-mr-1.5 -mt-1" />
           </div>
         )}
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-        {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-zinc-200 bg-zinc-50/60 px-5 py-3 dark:border-zinc-800 dark:bg-zinc-900">
-            {footer}
-          </div>
-        )}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        {footer && <div className="spb-footer flex shrink-0 flex-wrap items-center justify-end gap-2 px-5 py-3.5 sm:px-6 sm:py-4">{footer}</div>}
       </div>
     </div>,
     document.body,
@@ -130,29 +140,31 @@ export function Drawer({
   width?: string;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   useOverlay(open, onClose, panel);
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-40 flex justify-end">
-      <div className="absolute inset-0 animate-fade-in bg-zinc-950/30 dark:bg-black/50" onClick={onClose} />
+    <div className="fixed inset-0 z-40 flex justify-end p-0 sm:p-3">
+      <div className="spb-scrim absolute inset-0" onClick={onClose} />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          "relative flex h-full w-full animate-slide-in flex-col bg-white shadow-2xl ring-1 ring-zinc-200 focus:outline-none dark:bg-zinc-900 dark:ring-zinc-800",
+          "sp-glass-strong spb-panel spb-drawer relative flex h-full w-full flex-col overflow-hidden text-zinc-900 focus:outline-none dark:text-zinc-50",
           width,
         )}
       >
-        <div className="flex items-center justify-between gap-4 border-b border-zinc-200 px-5 py-3.5 dark:border-zinc-800">
-          <div className="min-w-0 flex-1 text-base font-semibold">{title}</div>
-          <IconButton label="Close" size="sm" onClick={onClose}>
-            <X className="size-4" />
-          </IconButton>
+        <div className="flex shrink-0 items-center justify-between gap-4 px-5 pb-2 pt-4 sm:px-6 sm:pt-5">
+          <div id={titleId} className="min-w-0 flex-1 text-base font-semibold tracking-tight">
+            {title}
+          </div>
+          <CloseButton onClose={onClose} className="-mr-1.5" />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-        {footer && <div className="flex flex-wrap items-center gap-2 border-t border-zinc-200 px-5 py-3 dark:border-zinc-800">{footer}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        {footer && <div className="spb-footer flex shrink-0 flex-wrap items-center gap-2 px-5 py-3.5 sm:px-6">{footer}</div>}
       </div>
     </div>,
     document.body,
