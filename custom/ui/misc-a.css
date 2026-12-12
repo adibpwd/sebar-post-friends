@@ -1,0 +1,43 @@
+/* CSS tambahan untuk Misc.tsx (redesign 2.0, R2). Diimpor dari Misc.tsx saja. */
+
+.sp-card {
+  border-radius: var(--sp-r-card);
+}
+
+/* Skeleton: shimmer halus, dimatikan saat prefers-reduced-motion. */
+.sp-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--sp-r-field);
+  background-color: var(--sp-paper-2);
+}
+.sp-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(90deg, transparent, color-mix(in oklab, white 30%, transparent), transparent);
+  animation: sp-shimmer 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-skeleton::after {
+    animation: none;
+    display: none;
+  }
+}
+@keyframes sp-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.sp-tab-active {
+  background-color: var(--sp-paper);
+  color: var(--sp-ink);
+}
+.sp-tab-inactive {
+  color: var(--sp-ink-2);
+}
+.sp-tab-inactive:hover {
+  color: var(--sp-ink);
+}

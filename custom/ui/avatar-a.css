@@ -1,0 +1,9 @@
+/* CSS tambahan untuk Avatar.tsx (redesign 2.0, R2). Diimpor dari Avatar.tsx saja. */
+
+.sp-avatar-square {
+  border-radius: var(--sp-r-card);
+}
+
+.sp-avatar {
+  box-shadow: inset 0 1px 0 var(--sp-edge, rgb(255 255 255 / 0.25));
+}
