@@ -2,10 +2,11 @@ import { useState, type ReactNode } from "react";
 import { Check, Copy, Loader2 } from "lucide-react";
 import type { PostStatus } from "../../src/lib/types";
 import { cn, copyText } from "../../src/lib/format";
+import "./misc-a.css";
 
 export function Card({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("rounded-xl bg-white shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800", className)} {...rest}>
+    <div className={cn("sp-paper sp-card p-6", className)} {...rest}>
       {children}
     </div>
   );
@@ -13,10 +14,10 @@ export function Card({ className, children, ...rest }: React.HTMLAttributes<HTML
 
 export function CardHeader({ title, description, action }: { title: ReactNode; description?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-zinc-100 px-5 py-4 dark:border-zinc-800">
+    <div className="mb-4 flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">{title}</h2>
-        {description && <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>}
+        <h2 className="text-sm font-semibold text-[color:var(--sp-ink)]">{title}</h2>
+        {description && <p className="mt-0.5 text-sm text-[color:var(--sp-ink-2)]">{description}</p>}
       </div>
       {action}
     </div>
@@ -25,13 +26,13 @@ export function CardHeader({ title, description, action }: { title: ReactNode; d
 
 type Tone = "zinc" | "green" | "red" | "amber" | "blue" | "violet" | "brand";
 const tones: Record<Tone, string> = {
-  zinc: "bg-zinc-100 text-zinc-700 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700",
-  green: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-900",
-  red: "bg-red-50 text-red-700 ring-red-200 dark:bg-red-950/60 dark:text-red-300 dark:ring-red-900",
-  amber: "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-900",
-  blue: "bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-900",
-  violet: "bg-violet-50 text-violet-700 ring-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:ring-violet-900",
-  brand: "bg-brand-50 text-brand-700 ring-brand-200 dark:bg-brand-950/60 dark:text-brand-300 dark:ring-brand-900",
+  zinc: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+  green: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+  red: "bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300",
+  amber: "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+  blue: "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300",
+  violet: "bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300",
+  brand: "bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300",
 };
 
 export function Badge({
@@ -51,7 +52,7 @@ export function Badge({
     <span
       title={title}
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset",
+        "sp-pill inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-0.5 text-xs font-medium",
         tones[tone],
         className,
       )}
@@ -83,11 +84,11 @@ export function StatusBadge({ status }: { status: PostStatus }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-md bg-zinc-200/80 dark:bg-zinc-800", className)} />;
+  return <div className={cn("sp-skeleton", className)} />;
 }
 
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 className={cn("size-5 animate-spin text-zinc-400", className)} />;
+  return <Loader2 className={cn("size-5 animate-spin text-[color:var(--sp-ink-3)]", className)} />;
 }
 
 export function EmptyState({
@@ -106,12 +107,12 @@ export function EmptyState({
   return (
     <div className={cn("flex flex-col items-center justify-center px-6 py-14 text-center", className)}>
       {icon && (
-        <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-500 ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700 [&_svg]:size-6">
+        <div className="sp-paper-2 mb-4 flex size-12 items-center justify-center rounded-full text-[color:var(--sp-ink-2)] [&_svg]:size-6">
           {icon}
         </div>
       )}
-      <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{title}</h3>
-      {description && <p className="mt-1 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">{description}</p>}
+      <h3 className="text-sm font-semibold text-[color:var(--sp-ink)]">{title}</h3>
+      {description && <p className="mt-1 max-w-sm text-sm text-[color:var(--sp-ink-2)]">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -121,8 +122,8 @@ export function PageHeader({ title, description, actions }: { title: ReactNode; 
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{title}</h1>
-        {description && <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>}
+        <h1 className="text-2xl font-semibold tracking-tight text-[color:var(--sp-ink)]">{title}</h1>
+        {description && <p className="mt-1 text-sm text-[color:var(--sp-ink-2)]">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -141,7 +142,7 @@ export function Tabs<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="tablist" className={cn("inline-flex rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800/80", className)}>
+    <div role="tablist" className={cn("sp-paper-2 sp-pill inline-flex p-1", className)}>
       {tabs.map((t) => (
         <button
           key={t.value}
@@ -149,14 +150,12 @@ export function Tabs<T extends string>({
           aria-selected={value === t.value}
           onClick={() => onChange(t.value)}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition",
-            value === t.value
-              ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50"
-              : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200",
+            "sp-pill sp-focus inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors",
+            value === t.value ? "sp-tab-active" : "sp-tab-inactive",
           )}
         >
           {t.label}
-          {t.count !== undefined && <span className="text-xs tabular-nums text-zinc-400">{t.count}</span>}
+          {t.count !== undefined && <span className="text-xs tabular-nums text-[color:var(--sp-ink-3)]">{t.count}</span>}
         </button>
       ))}
     </div>
@@ -165,7 +164,7 @@ export function Tabs<T extends string>({
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded border border-zinc-300 bg-zinc-50 px-1.5 py-0.5 font-sans text-[10px] font-medium text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
+    <kbd className="sp-paper-2 sp-pill px-2 py-0.5 font-sans text-[10px] font-medium text-[color:var(--sp-ink-2)]">
       {children}
     </kbd>
   );
@@ -182,10 +181,8 @@ export function CopyButton({ text, label = "Copy", className, inverted }: { text
         setTimeout(() => setDone(false), 1500);
       }}
       className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium ring-1 transition",
-        inverted
-          ? "bg-zinc-800 text-zinc-200 ring-zinc-700 hover:bg-zinc-700"
-          : "text-zinc-600 ring-zinc-200 hover:bg-zinc-100 dark:text-zinc-300 dark:ring-zinc-700 dark:hover:bg-zinc-800",
+        "sp-pill sp-focus inline-flex h-8 shrink-0 items-center gap-1.5 px-3 text-xs font-medium transition-colors",
+        inverted ? "bg-zinc-800 text-zinc-200 hover:bg-zinc-700" : "sp-paper-2 text-[color:var(--sp-ink-2)] hover:text-[color:var(--sp-ink)]",
         className,
       )}
     >
@@ -198,7 +195,7 @@ export function CopyButton({ text, label = "Copy", className, inverted }: { text
 export function CodeBlock({ code, className }: { code: string; className?: string }) {
   return (
     <div className={cn("group relative", className)}>
-      <pre className="scrollbar-thin overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-zinc-950 p-4 pr-24 font-mono text-xs leading-relaxed text-zinc-100 ring-1 ring-zinc-800">
+      <pre className="sp-card scrollbar-thin overflow-x-auto whitespace-pre-wrap break-all bg-zinc-950 p-4 pr-24 font-mono text-xs leading-relaxed text-zinc-100">
         <code>{code}</code>
       </pre>
       <CopyButton text={code} inverted className="absolute right-2 top-2" />

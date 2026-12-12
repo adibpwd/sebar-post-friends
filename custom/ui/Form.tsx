@@ -1,23 +1,21 @@
 import { forwardRef, useEffect, useId, useRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "../../src/lib/format";
+import "./form-a.css";
 
 export const inputClass =
-  "block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm ring-1 ring-inset placeholder:text-zinc-400 transition focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500 disabled:cursor-not-allowed disabled:bg-zinc-50 disabled:text-zinc-500 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:disabled:bg-zinc-900/50";
-
-const ringOk = "ring-zinc-300 dark:ring-zinc-700";
-const ringBad = "ring-red-500 dark:ring-red-500";
+  "sp-field sp-focus block w-full border-0 px-3.5 py-2 text-sm placeholder:text-zinc-400 focus:outline-none disabled:cursor-not-allowed";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }>(function Input(
   { className, invalid, ...rest },
   ref,
 ) {
-  return <input ref={ref} className={cn(inputClass, "h-9", invalid ? ringBad : ringOk, className)} {...rest} />;
+  return <input ref={ref} className={cn(inputClass, "h-10", invalid && "sp-field-invalid", className)} {...rest} />;
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }>(
   function Textarea({ className, invalid, ...rest }, ref) {
-    return <textarea ref={ref} className={cn(inputClass, "min-h-20 resize-y", invalid ? ringBad : ringOk, className)} {...rest} />;
+    return <textarea ref={ref} className={cn(inputClass, "min-h-20 resize-y", invalid && "sp-field-invalid", className)} {...rest} />;
   },
 );
 
@@ -27,17 +25,17 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
 ) {
   return (
     <div className={cn("relative", className)}>
-      <select ref={ref} className={cn(inputClass, ringOk, "h-9 appearance-none pr-8")} {...rest}>
+      <select ref={ref} className={cn(inputClass, "h-10 appearance-none pr-8")} {...rest}>
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[color:var(--sp-ink-3)]" />
     </div>
   );
 });
 
 export function Label({ htmlFor, children, required }: { htmlFor?: string; children: ReactNode; required?: boolean }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+    <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-[color:var(--sp-ink)]">
       {children}
       {required && <span className="ml-0.5 text-red-500">*</span>}
     </label>
@@ -72,7 +70,7 @@ export function Field({
       {error ? (
         <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{error}</p>
       ) : help ? (
-        <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">{help}</p>
+        <p className="mt-1.5 text-xs text-[color:var(--sp-ink-2)]">{help}</p>
       ) : null}
     </div>
   );
@@ -101,8 +99,7 @@ export function Switch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        checked ? "bg-brand-600 dark:bg-brand-500" : "bg-zinc-300 dark:bg-zinc-700",
+        "sp-switch sp-pill sp-focus relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center transition-colors disabled:cursor-not-allowed disabled:opacity-50",
       )}
     >
       <span className={cn("inline-block size-4 rounded-full bg-white shadow transition-transform", checked ? "translate-x-4.5" : "translate-x-0.5")} />
@@ -119,10 +116,7 @@ export function Checkbox({ className, indeterminate, ...rest }: InputHTMLAttribu
     <input
       ref={ref}
       type="checkbox"
-      className={cn(
-        "size-4 rounded border-zinc-300 text-brand-600 accent-brand-600 focus:ring-brand-500 dark:border-zinc-600",
-        className,
-      )}
+      className={cn("sp-checkbox sp-focus size-4 rounded border-0", className)}
       {...rest}
     />
   );

@@ -1,0 +1,35 @@
+/* CSS tambahan untuk Form.tsx (redesign 2.0, R2). Diimpor dari Form.tsx saja. */
+
+.sp-field {
+  border-radius: var(--sp-r-field);
+  background-color: color-mix(in oklab, var(--sp-brand) 3%, var(--sp-paper-2));
+  color: var(--sp-ink);
+  transition: box-shadow var(--sp-dur, 200ms) var(--sp-ease, ease), background-color var(--sp-dur, 200ms) var(--sp-ease, ease);
+}
+.sp-field::placeholder {
+  color: var(--sp-ink-3);
+}
+.sp-field:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* error = garis/glow merah (bukan ring kontrak, status error dikecualikan dari aturan
+   "tanpa garis pinggir") + teks error merah (diatur di Field). */
+.sp-field-invalid {
+  box-shadow: inset 0 0 0 1.5px rgb(220 38 38 / 0.65);
+}
+.sp-field-invalid:focus-visible {
+  box-shadow: inset 0 0 0 1.5px rgb(220 38 38 / 0.8), 0 0 0 3px rgb(220 38 38 / 0.25);
+}
+
+.sp-switch {
+  background-color: var(--sp-paper-2);
+}
+.sp-switch[aria-checked="true"] {
+  background-color: color-mix(in srgb, var(--sp-brand) 55%, var(--sp-brand-deep));
+}
+
+.sp-checkbox {
+  accent-color: var(--sp-brand-deep);
+}
