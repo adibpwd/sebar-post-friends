@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { cn } from "../../src/lib/format";
+import "./menu-b.css";
 
 /**
- * Small dropdown menu (same look as the workspace switcher). `trigger` gets the props to spread on its button;
+ * Small dropdown menu (glass pill popover). `trigger` gets the props to spread on its button;
  * `children` gets `close`. Closes on outside click and Escape, and opens upwards when there is no room below.
  */
 export function Menu({
@@ -69,10 +70,11 @@ export function Menu({
           role="menu"
           onKeyDown={onKeyDown}
           className={cn(
-            "absolute z-40 max-h-80 animate-pop overflow-y-auto rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-700",
+            "sp-glass spb-menu absolute z-40 max-h-80 overflow-y-auto overscroll-contain p-1.5 text-zinc-800 dark:text-zinc-100",
             width,
             align === "right" ? "right-0" : "left-0",
-            up ? "bottom-full mb-1" : "top-full mt-1",
+            up ? "bottom-full mb-2" : "top-full mt-2",
+            up ? (align === "right" ? "origin-bottom-right" : "origin-bottom-left") : align === "right" ? "origin-top-right" : "origin-top-left",
           )}
         >
           {children(close)}
@@ -105,21 +107,25 @@ export function MenuItem({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm outline-none transition-colors focus-visible:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:bg-zinc-800",
-        danger ? "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40" : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800",
+        "flex min-h-11 w-full items-center gap-2.5 rounded-full px-3.5 py-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10",
+        danger
+          ? "text-red-700 hover:bg-red-500/10 focus-visible:bg-red-500/10 dark:text-red-300 dark:hover:bg-red-400/15 dark:focus-visible:bg-red-400/15"
+          : checked
+            ? "bg-brand-100 font-medium text-brand-800 hover:bg-brand-200/80 focus-visible:bg-brand-200/80 dark:bg-brand-400/15 dark:text-brand-100 dark:hover:bg-brand-400/25 dark:focus-visible:bg-brand-400/25"
+            : "text-zinc-800 hover:bg-brand-500/10 focus-visible:bg-brand-500/10 dark:text-zinc-100 dark:hover:bg-brand-400/15 dark:focus-visible:bg-brand-400/15",
       )}
     >
-      {icon && <span className="flex size-4 shrink-0 items-center justify-center text-zinc-400 [&_svg]:size-4">{icon}</span>}
+      {icon && <span className="flex size-4 shrink-0 items-center justify-center text-zinc-500 dark:text-zinc-400 [&_svg]:size-4">{icon}</span>}
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {checked && <Check className="size-4 shrink-0 text-brand-600 dark:text-brand-400" />}
+      {checked && <Check className="size-4 shrink-0 text-brand-700 dark:text-brand-300" />}
     </button>
   );
 }
 
 export function MenuLabel({ children }: { children: ReactNode }) {
-  return <p className="px-2 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{children}</p>;
+  return <p className="px-3.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{children}</p>;
 }
 
 export function MenuSeparator() {
-  return <div className="my-1.5 border-t border-zinc-100 dark:border-zinc-800" />;
+  return <div className="mx-3 my-1.5 h-px bg-zinc-900/[0.08] dark:bg-white/10" />;
 }

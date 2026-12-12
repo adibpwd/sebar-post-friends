@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "../../src/lib/format";
 import { Card } from "./Misc";
 
-/** Settings-style card: icon, title and description on the left, content on the right. */
+/** Settings-style card: round tinted icon, title and description on top, content below (single column). */
 export function Section({
   icon,
   title,
@@ -17,13 +17,17 @@ export function Section({
   className?: string;
 }) {
   return (
-    <Card className={cn("grid gap-6 p-5 sm:p-6 lg:grid-cols-[260px_minmax(0,1fr)]", className)}>
-      <div>
-        <div className="mb-2 flex size-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 [&_svg]:size-[18px]">{icon}</div>
-        <h2 className="text-sm font-semibold">{title}</h2>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
+    <Card className={cn("p-5 sm:p-6", className)}>
+      <div className="flex items-start gap-3.5">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-400/15 dark:text-brand-300 [&_svg]:size-[18px]">
+          {icon}
+        </div>
+        <div className="min-w-0 pt-0.5">
+          <h2 className="text-[15px] font-semibold leading-snug tracking-tight text-zinc-900 dark:text-zinc-50">{title}</h2>
+          <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{description}</p>
+        </div>
       </div>
-      <div className="min-w-0">{children}</div>
+      <div className="mt-5 min-w-0">{children}</div>
     </Card>
   );
 }
@@ -31,9 +35,9 @@ export function Section({
 /** Shown in place of a page the current role cannot open. */
 export function Notice({ tone = "zinc", children, className }: { tone?: "zinc" | "amber" | "red"; children: ReactNode; className?: string }) {
   const tones = {
-    zinc: "bg-zinc-50 text-zinc-700 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800",
-    amber: "bg-amber-50 text-amber-900 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-900",
-    red: "bg-red-50 text-red-800 ring-red-200 dark:bg-red-950/40 dark:text-red-200 dark:ring-red-900",
+    zinc: "bg-zinc-900/[0.05] text-zinc-700 dark:bg-white/[0.07] dark:text-zinc-300",
+    amber: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200",
+    red: "bg-red-100 text-red-800 dark:bg-red-400/15 dark:text-red-200",
   };
-  return <div className={cn("rounded-xl px-4 py-3 text-sm ring-1", tones[tone], className)}>{children}</div>;
+  return <div className={cn("rounded-[var(--sp-r-field,14px)] px-4 py-3 text-sm", tones[tone], className)}>{children}</div>;
 }

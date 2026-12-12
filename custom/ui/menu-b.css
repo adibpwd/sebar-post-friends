@@ -1,0 +1,46 @@
+/*
+ * R3 (2.0.4b): Menu. Token dari docs/redesign/CONTRACT.md dengan nilai cadangan (lihat dialog-b.css).
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .spb-menu {
+    background-color: var(--sp-glass, rgb(255 255 255 / 0.82));
+    -webkit-backdrop-filter: var(--sp-blur, blur(20px) saturate(1.8));
+    backdrop-filter: var(--sp-blur, blur(20px) saturate(1.8));
+  }
+  @media (prefers-color-scheme: dark) {
+    .spb-menu { background-color: var(--sp-glass, rgb(22 30 36 / 0.8)); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .spb-menu {
+      background-color: var(--sp-glass, #fff);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+.spb-menu {
+  border-radius: var(--sp-r-card, 24px);
+  box-shadow: inset 0 1px 0 var(--sp-edge, rgb(255 255 255 / 0.7)), var(--sp-shadow-2, 0 12px 32px -10px rgb(0 60 80 / 0.28));
+  animation: spb-menu-in var(--sp-dur, 200ms) var(--sp-ease, cubic-bezier(0.2, 0.9, 0.3, 1.05)) both;
+}
+
+/* Menu di dalam dialog: dialog sudah satu layer blur, jadi menu dibuat opak (anggaran maksimal 3 layer blur). */
+[role="dialog"] .spb-menu {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--sp-paper-2, #fff);
+}
+@media (prefers-color-scheme: dark) {
+  [role="dialog"] .spb-menu { background-color: var(--sp-paper-2, #1d272d); }
+}
+
+@keyframes spb-menu-in {
+  from { transform: scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spb-menu { animation: none; }
+}
