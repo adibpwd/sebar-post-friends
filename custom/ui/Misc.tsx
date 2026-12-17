@@ -6,7 +6,7 @@ import "./misc-a.css";
 
 export function Card({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("sp-paper sp-card p-6", className)} {...rest}>
+    <div className={cn("sp-paper sp-card !rounded-md border-l-4 border-brand-500 !shadow-none p-6", className)} {...rest}>
       {children}
     </div>
   );
@@ -120,10 +120,10 @@ export function EmptyState({
 
 export function PageHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-md bg-zinc-900 px-5 py-4 dark:bg-zinc-800">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-[color:var(--sp-ink)]">{title}</h1>
-        {description && <p className="mt-1 text-sm text-[color:var(--sp-ink-2)]">{description}</p>}
+        <h1 className="text-3xl font-bold tracking-tight text-white">{title}</h1>
+        {description && <p className="mt-1 text-sm text-zinc-300">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

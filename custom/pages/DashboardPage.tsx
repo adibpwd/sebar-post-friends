@@ -155,9 +155,10 @@ export function DashboardPage() {
         </Card>
       ) : (
       <>
-      <nav aria-label="Posts by status" className="flex overflow-x-auto rounded-full bg-white px-2 py-2 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+      <div className="grid items-start gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <nav aria-label="Posts by status" className="flex overflow-x-auto rounded-md bg-white p-2 ring-1 ring-zinc-200 lg:flex-col dark:bg-zinc-900 dark:ring-zinc-800">
         {stats.map((s) => (
-          <Link key={s.key} to={`/posts?status=${s.key}`} className="sp-focus flex min-w-32 flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <Link key={s.key} to={`/posts?status=${s.key}`} className="sp-focus flex min-w-32 flex-1 items-center gap-2 rounded-md px-3 py-3 hover:bg-zinc-100 dark:hover:bg-zinc-800">
             <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", s.color)}>
               <s.icon className="size-4" />
             </span>
@@ -167,10 +168,8 @@ export function DashboardPage() {
         ))}
       </nav>
 
-      {showAnalytics && <AnalyticsTile />}
-
-      <div className="mt-6 grid items-start gap-4 lg:grid-cols-12">
-        <Card className="min-w-0 lg:col-span-7">
+      <div className="flex min-w-0 flex-col gap-4">
+        <Card className="min-w-0">
           <CardHeader
             title="Upcoming"
             description="Next scheduled posts"
@@ -216,7 +215,7 @@ export function DashboardPage() {
           )}
         </Card>
 
-        <Card className="min-w-0 lg:col-span-5">
+        <Card className="min-w-0">
           <CardHeader
             title="Recent results"
             description="Latest published and failed posts"
@@ -273,6 +272,8 @@ export function DashboardPage() {
           )}
         </Card>
       </div>
+      </div>
+      {showAnalytics && <AnalyticsTile />}
       </>
       )}
     </>

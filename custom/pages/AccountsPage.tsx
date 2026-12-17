@@ -186,7 +186,7 @@ export function AccountsPage() {
         }
       />
       {loading.accounts ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="flex flex-col gap-2">
           {[0, 1, 2].map((i) => (
             <Card key={i} className="p-5">
               <div className="flex items-center gap-3">
@@ -316,7 +316,7 @@ export function AccountsPage() {
               <EmptyState icon={<Search />} title="No accounts match" description={`Nothing named or @${q.trim().replace(/^@/, "")}.`} action={<Button onClick={() => setQ("")}>Clear search</Button>} />
             </Card>
           ) : !sectioned ? (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="flex flex-col gap-2">
               {sections[0].accounts.map((a) => (
                 <AccountCard
                   key={a.id}
@@ -370,7 +370,7 @@ export function AccountsPage() {
                     </div>
                     {open &&
                       (s.accounts.length ? (
-                        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        <div className="flex flex-col gap-2">
                           {s.accounts.map((a) => (
                             <AccountCard
                               key={a.id}
@@ -509,10 +509,10 @@ function AccountCard({
 
   return (
     <Card
-      className={cn("relative flex flex-col transition-shadow", a.status === "disabled" && !selected && "opacity-70", selected && "ring-2 ring-brand-500 dark:ring-brand-400")}
+      className={cn("relative flex flex-col !p-0 lg:flex-row lg:items-center", a.status === "disabled" && !selected && "opacity-70", selected && "ring-2 ring-brand-500 dark:ring-brand-400")}
       onClick={selecting ? (e) => !(e.target as HTMLElement).closest("a,button,input") && onSelect?.(!selected) : undefined}
     >
-      <div className={cn("flex items-start gap-3 p-5 pb-4", selecting && "cursor-pointer")}>
+      <div className={cn("flex items-start gap-3 p-4 lg:w-96 lg:shrink-0", selecting && "cursor-pointer")}>
         {selecting && (
           <Checkbox aria-label={`Select ${a.name}`} checked={!!selected} onChange={(e) => onSelect?.(e.target.checked)} className="mt-3.5 shrink-0" />
         )}
@@ -554,7 +554,7 @@ function AccountCard({
       </div>
 
       {hasAnalytics && (
-        <div className="mx-5 mb-3 flex items-center justify-between gap-3 rounded-lg bg-zinc-50 px-3 py-2 dark:bg-zinc-800/50">
+        <div className="mx-4 mb-3 flex items-center justify-between gap-3 rounded-lg lg:mb-0 lg:w-52 lg:shrink-0 bg-zinc-50 px-3 py-2 dark:bg-zinc-800/50">
           {followers !== undefined ? (
             <p className="min-w-0 truncate text-sm" title={`${fullNumber(followers)} ${followerLabel}`}>
               <span className="font-semibold text-zinc-900 dark:text-zinc-50">{compactNumber(followers)}</span>{" "}
@@ -567,12 +567,12 @@ function AccountCard({
         </div>
       )}
       {!hasAnalytics && (
-        <div className="mx-5 mb-3">
+        <div className="mx-4 mb-3 lg:mb-0 lg:w-52 lg:shrink-0">
           <MetricsStatusBadge status={a.metricsStatus} />
         </div>
       )}
 
-      <div className="flex-1 space-y-1 px-5 pb-4 text-xs text-zinc-500">
+      <div className="min-w-0 flex-1 space-y-1 px-4 pb-3 text-xs text-zinc-500 lg:py-3">
         {a.status === "reconnect" && (
           <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
             {a.statusMessage || "Access was revoked or expired. Reconnect to keep publishing."}
@@ -602,7 +602,7 @@ function AccountCard({
         </p>
       </div>
 
-      <div className="flex items-center gap-1 border-t border-zinc-100 px-3 py-2 dark:border-zinc-800">
+      <div className="flex items-center gap-1 border-t border-zinc-100 px-3 py-2 lg:shrink-0 lg:border-t-0 dark:border-zinc-800">
         {a.status === "reconnect" ? (
           canManage && (
             <Button size="sm" variant="primary" icon={<Zap className="size-3.5" />} onClick={onReconnect}>
