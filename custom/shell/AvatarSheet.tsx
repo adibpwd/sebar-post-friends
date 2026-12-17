@@ -7,14 +7,12 @@ import { needsEmail } from "../../src/lib/session";
 import { InitialsAvatar } from "../../src/components/ui/Avatar";
 import { useOverlay } from "../ui/Dialog";
 import { APP_NAME } from "../brand";
-import { SOURCE_REPO_URL as SOURCE_CODE_URL } from "../env";
 import { adminBadge, capCount, type AdminCounts, type NavItem } from "./nav";
 import { useMedia } from "./useMedia";
 import "./dock.css";
 
 /**
  * Alamat source code untuk kewajiban AGPL-3.0 pasal 13 (pengguna lewat jaringan harus bisa mendapat source).
- * Sumber tunggal: SOURCE_REPO_URL di custom/env.ts (alamat repo publik).
  */
 
 export interface AvatarSheetProps {
@@ -132,9 +130,10 @@ export function AvatarSheet({ open, onClose, anchorRef, user, admin, counts, upd
         ) : (
           <span />
         )}
-        <a href={SOURCE_CODE_URL} target="_blank" rel="noopener noreferrer">
-          Source code
-        </a>
+        <span>
+          <a href="/terms/" target="_blank" rel="noopener noreferrer">Terms</a> ·{" "}
+          <a href="/privacy/" target="_blank" rel="noopener noreferrer">Privacy</a>
+        </span>
       </div>
 
       <button

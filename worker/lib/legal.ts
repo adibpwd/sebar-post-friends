@@ -173,13 +173,12 @@ const ul = (items: (string | false | null | undefined)[]) => `<ul>\n${items.filt
 const STYLE =
   ":root{color-scheme:light dark;font-family:-apple-system,system-ui,sans-serif;line-height:1.6}body{max-width:720px;margin:0 auto;padding:40px 20px}h1{font-size:28px}h2{font-size:18px;margin-top:28px}.muted{color:#888}";
 
-function page(title: string, body: string, extra: { style?: string; head?: string } = {}): string {
+function page(title: string, body: string, extra: { style?: string; head?: string; source?: boolean } = {}): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · ${LEGAL_APP_NAME}</title><link rel="icon" href="/favicon.svg">
 <style>${STYLE}${extra.style ?? ""}</style>${extra.head ? `\n${extra.head}` : ""}
 </head><body><p><a href="/">${LEGAL_APP_NAME}</a></p>${body}
-<p class="muted"><a href="${SOURCE_REPO_URL}">Source code</a></p>
-</body></html>
+${extra.source ? `<h2 id="source-code">Source code</h2>\n<p><a href="${SOURCE_REPO_URL}">Source code</a></p>\n` : ""}</body></html>
 `;
 }
 
@@ -385,7 +384,7 @@ export function renderPrivacy(ctx: LegalContext): string {
     h2("contact", "Contact"),
     contactBlock(ctx, "For questions about this instance or to have your data deleted, contact its operator."),
   ];
-  return page("Privacy Policy", body.join("\n"));
+  return page("Privacy Policy", body.join("\n"), { source: true });
 }
 
 // ---------- Terms of Service ----------
@@ -529,7 +528,7 @@ export function renderTerms(ctx: LegalContext): string {
     h2("contact", "Contact"),
     contactBlock(ctx, "For questions about these terms, contact the operator of this instance."),
   ];
-  return page("Terms of Service", body.filter(Boolean).join("\n"));
+  return page("Terms of Service", body.filter(Boolean).join("\n"), { source: true });
 }
 
 // ---------- Data Deletion ----------

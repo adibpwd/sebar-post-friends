@@ -33,15 +33,13 @@ import { VerifySignupPage } from "../src/pages/VerifySignupPage";
 import { ProfilePage } from "../src/pages/ProfilePage";
 import { InstanceSettingsPage } from "../src/pages/SettingsPage";
 import { EnvBanner } from "./shell/EnvBanner";
-import { SourceLink } from "./shell/SourceLink";
 
-/** Halaman di luar Layout (login, signup, invite, magic link): banner DEV dan tautan Source (AGPL pasal 13, juga untuk yang belum login). */
+/** Halaman di luar Layout (login, signup, invite, magic link): banner DEV. */
 function Public({ children }: { children: ReactNode }) {
   return (
     <>
       <EnvBanner />
       {children}
-      <SourceLink className="pb-6" />
     </>
   );
 }
