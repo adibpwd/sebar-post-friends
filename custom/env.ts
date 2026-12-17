@@ -13,4 +13,4 @@ export const isDev: boolean = APP_ENV === "dev";
  * Repo kode sumber fork (kewajiban AGPL-3.0 pasal 13, PLAN-Z D4). Nilai dari `docs/prod/CONFIG.md`
  * ("Repo kode sumber"); ganti di sini saja bila nama repo berubah.
  */
-export const SOURCE_REPO_URL = "https://github.com/akan-diisi-dv7";
+export const SOURCE_REPO_URL = "https://github.com/adibpwd/sebar-post-friends";
