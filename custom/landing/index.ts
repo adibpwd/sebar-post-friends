@@ -75,6 +75,16 @@ export function buildLanding(root: string, outDir: string): void {
   const dir = join(outDir, "landing");
   mkdirSync(dir, { recursive: true });
 
+  // Dev (teman-teman): tanpa landing dan tanpa harga. Worker menyajikan /landing/ untuk "/" bila belum login,
+  // jadi halaman ini hanya meneruskan ke /login. Tanpa og.png (tidak butuh Chrome di mesin build).
+  if ((process.env.VITE_APP_ENV ?? "").trim().toLowerCase() === "dev") {
+    writeFileSync(
+      join(dir, "index.html"),
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${APP_NAME}</title><meta http-equiv="refresh" content="0;url=/login"></head><body><p><a href="/login">Sign in</a></p></body></html>\n`,
+    );
+    return;
+  }
+
   const html = fill(readFileSync(join(here, "template.html"), "utf8"), {
     APP_NAME,
     PLATFORMS: platformItems(),

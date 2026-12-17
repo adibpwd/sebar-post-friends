@@ -110,8 +110,8 @@ fi
 echo "==> env=$target worker=$want_name url=$public_url dry_run=$dry_run"
 
 echo "==> [1/5] pastikan kode di luar custom/ tidak berubah"
-# Pengecualian resmi PLAN-Z D4 (teks legal, milik Z6a).
-allowed='^(worker/lib/legal\.ts|public/(privacy|terms|data-deletion)/.*|test/legal\.test\.ts)$'
+# Pengecualian resmi PLAN-Z D4 (teks legal, milik Z6a; test/workers/legal.test.ts: kalimat nama produk, DV1).
+allowed='^(worker/lib/legal\.ts|public/(privacy|terms|data-deletion)/.*|test/(workers/)?legal\.test\.ts)$'
 if core_out="$(custom/check-core-untouched.sh 2>&1)"; then
   echo "$core_out"
 else
