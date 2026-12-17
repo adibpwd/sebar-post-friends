@@ -22,6 +22,12 @@ export const LEGAL_SETTING = {
   effectiveDate: "legal_effective_date",
 } as const;
 
+/** Product name shown on the legal pages (CONFIG.md APP_NAME). No instance setting holds it, so it is fixed here. */
+export const LEGAL_APP_NAME = "Sebar Post Friends AdibOS";
+
+/** Source repository of this fork (CONFIG.md; AGPL-3.0 section 13), linked from every legal page. */
+export const SOURCE_REPO_URL = "https://github.com/akan-diisi-dv7";
+
 /** Date of the current wording, shown as "Last updated" unless the operator sets an effective date. */
 export const LEGAL_VERSION_DATE = "2026-10-20";
 
@@ -169,9 +175,10 @@ const STYLE =
 
 function page(title: string, body: string, extra: { style?: string; head?: string } = {}): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} · Postflare</title><link rel="icon" href="/favicon.svg">
+<title>${title} · ${LEGAL_APP_NAME}</title><link rel="icon" href="/favicon.svg">
 <style>${STYLE}${extra.style ?? ""}</style>${extra.head ? `\n${extra.head}` : ""}
-</head><body><p><a href="/">Postflare</a></p>${body}
+</head><body><p><a href="/">${LEGAL_APP_NAME}</a></p>${body}
+<p class="muted"><a href="${SOURCE_REPO_URL}">Source code</a></p>
 </body></html>
 `;
 }
@@ -192,14 +199,14 @@ function contactOperator(ctx: LegalContext): string {
   return mail ? `the operator at ${a(`mailto:${mail}`, esc(mail))}` : "the operator of this instance";
 }
 
-/** "This Postflare instance (host) is operated by X (“the operator”)" / the generic sentence. */
+/** "This Sebar Post Friends AdibOS instance (host) is operated by X (“the operator”)" / the generic sentence. */
 function operatorIntro(ctx: LegalContext): string {
   const where = ctx.host ? ` at ${esc(ctx.host)}` : "";
   const op = ctx.legal.operatorName;
   const from = ctx.legal.country ? `, ${esc(ctx.legal.country)}` : "";
   return op
-    ? `This Postflare instance${where} is operated by ${esc(op)}${from} (“the operator”), who decides who may use it.`
-    : `This Postflare instance${where} is run by its operator (“the operator”), who decides who may use it.`;
+    ? `This Sebar Post Friends AdibOS instance${where} is operated by ${esc(op)}${from} (“the operator”), who decides who may use it.`
+    : `This Sebar Post Friends AdibOS instance${where} is run by its operator (“the operator”), who decides who may use it.`;
 }
 
 /** The contact block (name, address, country, email), or the generic sentence. */
@@ -244,7 +251,7 @@ export function renderPrivacy(ctx: LegalContext): string {
   const body = [
     `<h1>Privacy Policy</h1>${updated(ctx)}`,
     p(
-      `Postflare is open-source social media scheduling software. ${operatorIntro(ctx)} This policy explains what this instance collects about the people who use it${apply ? " or apply to use it" : ""} (“users”), why, who else receives it, how long it is kept and how to have it deleted.`,
+      `Sebar Post Friends AdibOS is open-source social media scheduling software. ${operatorIntro(ctx)} This policy explains what this instance collects about the people who use it${apply ? " or apply to use it" : ""} (“users”), why, who else receives it, how long it is kept and how to have it deleted.`,
     ),
 
     h2("operator", "Who is responsible"),
@@ -258,25 +265,25 @@ export function renderPrivacy(ctx: LegalContext): string {
             .filter(Boolean)
             .join(", ")}${ctx.legal.contactEmail ? `${ctx.legal.operatorName || ctx.legal.postalAddress || ctx.legal.country ? ", " : ""}${a(`mailto:${ctx.legal.contactEmail}`, esc(ctx.legal.contactEmail))}` : ""}.`,
         )
-      : p("Each Postflare instance is run independently by its operator, who is responsible for the personal data it processes. The authors of the Postflare software do not receive any data from this instance."),
+      : p("Sebar Post Friends AdibOS is run by its operator, who is responsible for the personal data it processes. The authors of the open-source software it is built on do not receive any data from this instance."),
 
     h2("collect", "What we collect"),
     ul([
       `<strong>Your user account:</strong> your name, email address, a hashed password, your role and the workspaces you belong to, and your sign-in sessions (including the iOS app sessions you name). API keys, invitations and sign-in links are stored only as hashes. To limit failed sign-ins and abuse, the IP address of a request is kept for a short time with a counter.`,
       apply &&
-        `<strong>Access requests:</strong> when you ask for access${ctx.signupMode === null ? " (on instances that admit people by application)" : ""}, the form's answers: name, email, company or brand, website or main social profile, role, the platforms you use, how many accounts you would connect, your expected posts per month, your use case and how you heard about Postflare. With them we store the IP address, country and browser (user agent) of the request, and the operator's review (status, note, invitation).`,
+        `<strong>Access requests:</strong> when you ask for access${ctx.signupMode === null ? " (on instances that admit people by application)" : ""}, the form's answers: name, email, company or brand, website or main social profile, role, the platforms you use, how many accounts you would connect, your expected posts per month, your use case and how you heard about Sebar Post Friends AdibOS. With them we store the IP address, country and browser (user agent) of the request, and the operator's review (status, note, invitation).`,
       `<strong>Connected social media accounts:</strong> the access and refresh tokens the platform issues (encrypted), and the account's basic profile: account id, display name, username, avatar and profile link, plus the choices needed to post (for example a Facebook Page, a Pinterest board or a YouTube playlist).`,
       `<strong>Posts and media:</strong> the text, images, videos and settings of the posts you create or schedule, their status and the platform's answers (post ids, links, error messages), and the files in your media library with their thumbnails.`,
-      `<strong>Performance metrics:</strong> views, likes, comments, shares and similar counts of posts published through Postflare, and follower and post counts of connected accounts, collected about 1 hour, 1 day, 3 days, 7 days and 30 days after publishing.`,
+      `<strong>Performance metrics:</strong> views, likes, comments, shares and similar counts of posts published through Sebar Post Friends AdibOS, and follower and post counts of connected accounts, collected about 1 hour, 1 day, 3 days, 7 days and 30 days after publishing.`,
       `<strong>Tracked App Store links</strong> (if your workspace uses them): the number of clicks per link and day. No IP address, cookie or device identifier is stored for a click.`,
       `<strong>iOS app:</strong> the device name, its Apple push token and your notification preferences. When you approve a web sign-in with the app, the browser's IP address, approximate location (city and country) and browser type are shown on your phone; they are deleted within a day.`,
       billing &&
         pay &&
-        `<strong>Billing:</strong> paid plans are ${isMerchantOfRecord(pay) ? `sold by ${providerLink(pay)} as merchant of record` : `processed by ${providerLink(pay)}`}. ${PROVIDER_NAMES[pay]} collects your payment card or other payment details, billing address and tax information under its own privacy policy. Postflare never receives or stores card data: it stores only each workspace's plan, subscription status, billing interval, trial and renewal dates and ${PROVIDER_NAMES[pay]}'s customer and subscription ids. When you start a checkout, your email address and workspace id are sent to ${PROVIDER_NAMES[pay]}.`,
+        `<strong>Billing:</strong> paid plans are ${isMerchantOfRecord(pay) ? `sold by ${providerLink(pay)} as merchant of record` : `processed by ${providerLink(pay)}`}. ${PROVIDER_NAMES[pay]} collects your payment card or other payment details, billing address and tax information under its own privacy policy. Sebar Post Friends AdibOS never receives or stores card data: it stores only each workspace's plan, subscription status, billing interval, trial and renewal dates and ${PROVIDER_NAMES[pay]}'s customer and subscription ids. When you start a checkout, your email address and workspace id are sent to ${PROVIDER_NAMES[pay]}.`,
       `<strong>Usage records:</strong> for each publish attempt, the platform, the post type, the number and size of media files and the outcome (with the platform's error message, if any), used for plan limits, reliability and capacity planning. They do not contain the text of your posts.`,
     ]),
     p(
-      "Postflare sets one cookie, the sign-in session cookie, which is needed for the service to work. It uses no advertising or analytics trackers, and no data is collected from people who only view posts you publish.",
+      "Sebar Post Friends AdibOS sets one cookie, the sign-in session cookie, which is needed for the service to work. It uses no advertising or analytics trackers, and no data is collected from people who only view posts you publish.",
     ),
 
     h2("use", "How it is used"),
@@ -292,38 +299,38 @@ export function renderPrivacy(ctx: LegalContext): string {
 
     h2("tiktok", "TikTok data"),
     p(
-      `When you connect a TikTok account, Postflare uses TikTok's Login Kit and Content Posting API with the scopes below, each only for the purpose listed:`,
+      `When you connect a TikTok account, Sebar Post Friends AdibOS uses TikTok's Login Kit and Content Posting API with the scopes below, each only for the purpose listed:`,
     ),
     ul([
       `<code>user.info.basic</code>: your TikTok open id, display name and avatar, to show which account is connected.`,
-      `<code>user.info.profile</code>: your username (and profile link), shown in Postflare and used to link to your published posts.`,
-      `<code>video.publish</code>: to publish the videos and photos you schedule directly to your profile with the caption, privacy level (“who can view”), comment, duet and stitch settings and commercial content disclosure you choose. Before posting, Postflare reads your creator info (the privacy options and maximum video length TikTok allows for your account) to offer only valid choices.`,
+      `<code>user.info.profile</code>: your username (and profile link), shown in Sebar Post Friends AdibOS and used to link to your published posts.`,
+      `<code>video.publish</code>: to publish the videos and photos you schedule directly to your profile with the caption, privacy level (“who can view”), comment, duet and stitch settings and commercial content disclosure you choose. Before posting, Sebar Post Friends AdibOS reads your creator info (the privacy options and maximum video length TikTok allows for your account) to offer only valid choices.`,
       `<code>video.upload</code>: to send videos and photos to your TikTok inbox as drafts instead, when you choose that mode, so you finish the post in the TikTok app.`,
-      `<code>video.list</code> and <code>user.info.stats</code>, only when the operator has turned on TikTok analytics for this instance: the view, like, comment and share counts of the posts published through Postflare (looked up by their ids only), and your account's follower, following, like and video counts, to show you their performance.`,
+      `<code>video.list</code> and <code>user.info.stats</code>, only when the operator has turned on TikTok analytics for this instance: the view, like, comment and share counts of the posts published through Sebar Post Friends AdibOS (looked up by their ids only), and your account's follower, following, like and video counts, to show you their performance.`,
     ]),
     p(
-      `Videos are uploaded to TikTok from this instance's storage; for photo posts TikTok downloads the images from this instance's media links. Postflare does not read your direct messages, comments, followers, other videos or anything else in your TikTok account. TikTok business accounts connected through the TikTok API for Business (“TikTok Business”) use that API's equivalent scopes (<code>user.info.basic</code>, <code>user.info.username</code>, <code>user.info.stats</code>, <code>video.list</code>, <code>video.upload</code>, <code>video.publish</code>) for the same purposes.`,
+      `Videos are uploaded to TikTok from this instance's storage; for photo posts TikTok downloads the images from this instance's media links. Sebar Post Friends AdibOS does not read your direct messages, comments, followers, other videos or anything else in your TikTok account. TikTok business accounts connected through the TikTok API for Business (“TikTok Business”) use that API's equivalent scopes (<code>user.info.basic</code>, <code>user.info.username</code>, <code>user.info.stats</code>, <code>video.list</code>, <code>video.upload</code>, <code>video.publish</code>) for the same purposes.`,
     ),
     p(
       `What is stored: the encrypted access and refresh tokens, the profile information above, the posts you scheduled with TikTok's publish ids and post ids, and their metrics. TikTok data is not sold, not shared with third parties, not used for advertising and not used to train AI models; it is shown only to you and the members of your workspace. Your use of TikTok remains subject to ${a(TIKTOK.terms, "TikTok's Terms of Service")} and ${a(TIKTOK.privacy, "Privacy Policy")}.`,
     ),
     p(
-      `To revoke access, open the TikTok app and go to <em>Profile → Menu (☰) → Settings and privacy → Security → Manage app permissions</em>, then remove this app. Postflare then can no longer post or read anything, and the account shows as needing a reconnect. To delete the data stored here, remove the account in Postflare (<em>Accounts → the account → Remove</em>): this deletes its tokens, profile data, posts scheduled for it and their metrics at once. Posts already published stay on TikTok until you delete them there. You can also ask ${contactOperator(ctx)} to delete everything.`,
+      `To revoke access, open the TikTok app and go to <em>Profile → Menu (☰) → Settings and privacy → Security → Manage app permissions</em>, then remove this app. Sebar Post Friends AdibOS then can no longer post or read anything, and the account shows as needing a reconnect. To delete the data stored here, remove the account in Sebar Post Friends AdibOS (<em>Accounts → the account → Remove</em>): this deletes its tokens, profile data, posts scheduled for it and their metrics at once. Posts already published stay on TikTok until you delete them there. You can also ask ${contactOperator(ctx)} to delete everything.`,
     ),
 
     h2("meta", "Meta data (Instagram, Threads and Facebook)"),
     p(
-      "When a user connects an Instagram professional account, a Threads profile or a Facebook Page, Postflare uses Meta's APIs only to publish the posts, reels, carousels and stories the user schedules to that account, post the first comment or reply the user wrote for them, and read the account's basic profile (id, username, name, profile picture, account type) to show which account is connected. It reads insights (such as views, reach, likes, comments, shares and follower counts) of posts published through Postflare and of the account, to show the user their performance. Postflare does not read direct messages, does not read or reply to other people's comments, and does not access accounts the user did not connect. Meta data is not sold, shared with third parties, used for advertising, or used to train AI models; it is shown only to the user and the members of their workspace. Removing the app in Facebook, Instagram or Threads settings (Apps and websites) makes Meta ask this instance to delete the data automatically.",
+      "When a user connects an Instagram professional account, a Threads profile or a Facebook Page, Sebar Post Friends AdibOS uses Meta's APIs only to publish the posts, reels, carousels and stories the user schedules to that account, post the first comment or reply the user wrote for them, and read the account's basic profile (id, username, name, profile picture, account type) to show which account is connected. It reads insights (such as views, reach, likes, comments, shares and follower counts) of posts published through Sebar Post Friends AdibOS and of the account, to show the user their performance. Sebar Post Friends AdibOS does not read direct messages, does not read or reply to other people's comments, and does not access accounts the user did not connect. Meta data is not sold, shared with third parties, used for advertising, or used to train AI models; it is shown only to the user and the members of their workspace. Removing the app in Facebook, Instagram or Threads settings (Apps and websites) makes Meta ask this instance to delete the data automatically.",
     ),
 
     h2("google", "Google and YouTube data"),
     p(
-      `When a user connects a YouTube channel, Postflare uses the YouTube Data API only to upload videos the user chooses to the user's own channel, set their title, description, privacy, playlist and thumbnail, and post a first comment. It reads the list of the user's channels, playlists and video categories to offer these choices, and the view, like and comment counts of videos published through Postflare and the channel's subscriber and video counts to show the user their performance. Postflare's use and transfer of information received from Google APIs adheres to the ${a("https://developers.google.com/terms/api-services-user-data-policy", "Google API Services User Data Policy")}, including the Limited Use requirements. Google user data is not sold, shared with third parties, used for advertising, or used to train AI models. Postflare uses YouTube API Services: by connecting a channel you also agree to the ${a("https://www.youtube.com/t/terms", "YouTube Terms of Service")}, and Google handles your data under the ${a("https://policies.google.com/privacy", "Google Privacy Policy")}. Access can be revoked at any time at ${a("https://myaccount.google.com/permissions", "myaccount.google.com/permissions")}.`,
+      `When a user connects a YouTube channel, Sebar Post Friends AdibOS uses the YouTube Data API only to upload videos the user chooses to the user's own channel, set their title, description, privacy, playlist and thumbnail, and post a first comment. It reads the list of the user's channels, playlists and video categories to offer these choices, and the view, like and comment counts of videos published through Sebar Post Friends AdibOS and the channel's subscriber and video counts to show the user their performance. Sebar Post Friends AdibOS's use and transfer of information received from Google APIs adheres to the ${a("https://developers.google.com/terms/api-services-user-data-policy", "Google API Services User Data Policy")}, including the Limited Use requirements. Google user data is not sold, shared with third parties, used for advertising, or used to train AI models. Sebar Post Friends AdibOS uses YouTube API Services: by connecting a channel you also agree to the ${a("https://www.youtube.com/t/terms", "YouTube Terms of Service")}, and Google handles your data under the ${a("https://policies.google.com/privacy", "Google Privacy Policy")}. Access can be revoked at any time at ${a("https://myaccount.google.com/permissions", "myaccount.google.com/permissions")}.`,
     ),
 
     h2("other-platforms", "Other platforms"),
     p(
-      "For every other platform you connect (for example X, LinkedIn, Bluesky, Pinterest or Reddit) the same rules apply: Postflare uses its official API only to read your basic profile, publish what you schedule and read the performance of those posts and of the account.",
+      "For every other platform you connect (for example X, LinkedIn, Bluesky, Pinterest or Reddit) the same rules apply: Sebar Post Friends AdibOS uses its official API only to read your basic profile, publish what you schedule and read the performance of those posts and of the account.",
     ),
 
     h2("recipients", "Who else receives data"),
@@ -364,7 +371,7 @@ export function renderPrivacy(ctx: LegalContext): string {
 
     h2("deletion", "Deleting data"),
     p(
-      `Disconnecting an account in Postflare deletes its stored tokens and profile data. You can also revoke Postflare's access at any time from the connected platform's own settings (for TikTok: Settings and privacy → Security → Manage app permissions; for Facebook, Instagram and Threads: Apps and websites, after which Meta asks this instance to delete your data automatically). See ${a("/data-deletion/", "Data Deletion")} for the details and to check the status of a deletion request.`,
+      `Disconnecting an account in Sebar Post Friends AdibOS deletes its stored tokens and profile data. You can also revoke Sebar Post Friends AdibOS's access at any time from the connected platform's own settings (for TikTok: Settings and privacy → Security → Manage app permissions; for Facebook, Instagram and Threads: Apps and websites, after which Meta asks this instance to delete your data automatically). See ${a("/data-deletion/", "Data Deletion")} for the details and to check the status of a deletion request.`,
     ),
 
     h2("children", "Children"),
@@ -404,13 +411,13 @@ export function renderTerms(ctx: LegalContext): string {
     `<h1>Terms of Service</h1>${updated(ctx)}`,
     p(
       op
-        ? `These terms govern your use of the Postflare service${where}, operated by ${esc(op)}${ctx.legal.country ? `, ${esc(ctx.legal.country)}` : ""} (“the operator”, “we”). By applying for access, creating an account or using the service, you agree to them and to the ${a("/privacy/", "Privacy Policy")}.`
-        : `Postflare is open-source, self-hosted software for scheduling and publishing content to social media accounts. ${operatorIntro(ctx)} These terms govern the use of this instance; by using it you agree to them and to the ${a("/privacy/", "Privacy Policy")}.`,
+        ? `These terms govern your use of the Sebar Post Friends AdibOS service${where}, operated by ${esc(op)}${ctx.legal.country ? `, ${esc(ctx.legal.country)}` : ""} (“the operator”, “we”). By applying for access, creating an account or using the service, you agree to them and to the ${a("/privacy/", "Privacy Policy")}.`
+        : `Sebar Post Friends AdibOS is open-source, self-hosted software for scheduling and publishing content to social media accounts. ${operatorIntro(ctx)} These terms govern the use of this instance; by using it you agree to them and to the ${a("/privacy/", "Privacy Policy")}.`,
     ),
 
     h2("service", "The service"),
     p(
-      "Postflare lets you connect your social media accounts, schedule posts and media, publish them through each platform's official API, and see how they perform. Content is published to connected accounts solely on the instruction of their users.",
+      "Sebar Post Friends AdibOS lets you connect your social media accounts, schedule posts and media, publish them through each platform's official API, and see how they perform. Content is published to connected accounts solely on the instruction of their users.",
     ),
 
     h2("access", "Access and accounts"),
@@ -423,7 +430,7 @@ export function renderTerms(ctx: LegalContext): string {
     ),
 
     h2("acceptable-use", "Acceptable use"),
-    p("When you use Postflare you must comply with the terms of every platform you connect, in particular:"),
+    p("When you use Sebar Post Friends AdibOS you must comply with the terms of every platform you connect, in particular:"),
     ul([
       `for TikTok: the ${a(TIKTOK.terms, "TikTok Terms of Service")}, the ${a(TIKTOK.guidelines, "Community Guidelines")} and the ${a(TIKTOK.branded, "Branded Content Policy")} (use the commercial content disclosure when a post promotes a brand, product or service);`,
       `for YouTube: the ${a("https://www.youtube.com/t/terms", "YouTube Terms of Service")};`,
@@ -446,7 +453,7 @@ export function renderTerms(ctx: LegalContext): string {
 
     h2("platforms", "Third-party platforms"),
     p(
-      "Postflare uses the official APIs of connected platforms. Availability of these platforms and their features is outside Postflare's control: a platform can change or limit its API, reject or remove a post, or restrict or revoke an account's access at any time. The operator is not responsible for the actions of the platforms, including decisions about your accounts or content. Postflare shows the status of every post, but cannot guarantee that a scheduled post is published at a given time.",
+      "Sebar Post Friends AdibOS uses the official APIs of connected platforms. Availability of these platforms and their features is outside Sebar Post Friends AdibOS's control: a platform can change or limit its API, reject or remove a post, or restrict or revoke an account's access at any time. The operator is not responsible for the actions of the platforms, including decisions about your accounts or content. Sebar Post Friends AdibOS shows the status of every post, but cannot guarantee that a scheduled post is published at a given time.",
     ),
 
     ...(billing
@@ -492,7 +499,7 @@ export function renderTerms(ctx: LegalContext): string {
 
     h2("open-source", "Open-source software"),
     p(
-      `Postflare is open-source software licensed under the ${a("https://www.gnu.org/licenses/agpl-3.0.html", "GNU AGPL-3.0")}. The license governs copying, changing and running the software, including on your own infrastructure. These terms govern only this ${op ? "hosted service" : "instance"}, which is operated by ${op ? esc(op) : "its operator"}.`,
+      `${LEGAL_APP_NAME} is built on Postflare (${a("https://www.gnu.org/licenses/agpl-3.0.html", "AGPL-3.0")}) and its changes are available at ${a(SOURCE_REPO_URL, esc(SOURCE_REPO_URL))}. The GNU AGPL-3.0 license governs copying, changing and running the software, including on your own infrastructure. These terms govern only this ${op ? "hosted service" : "instance"}, which is operated by ${op ? esc(op) : "its operator"}.`, // ATTRIBUTION
     ),
 
     h2("warranty", "No warranty"),
@@ -532,15 +539,15 @@ export function renderDataDeletion(ctx: LegalContext): string {
     `<h1>Data Deletion</h1>`,
     `<section id="status" hidden><h2 style="margin-top:0">Your deletion request</h2><p id="status-text" class="muted">Looking up your request…</p></section>`,
     p(
-      "Postflare is open-source, self-hosted social media scheduling software. This instance stores, for each social media account connected to it, the access tokens issued by the platform, basic profile information (account id, display name, username and avatar), the posts scheduled for that account and their performance metrics. Here is how to have that data deleted.",
+      "Sebar Post Friends AdibOS is open-source, self-hosted social media scheduling software. This instance stores, for each social media account connected to it, the access tokens issued by the platform, basic profile information (account id, display name, username and avatar), the posts scheduled for that account and their performance metrics. Here is how to have that data deleted.",
     ),
-    `<h2>1. Remove the account in Postflare</h2>`,
+    `<h2>1. Remove the account in Sebar Post Friends AdibOS</h2>`,
     p(
-      "In Postflare, open <strong>Accounts</strong>, pick the account and choose <strong>Remove</strong>. This deletes its stored access tokens and profile data, the posts scheduled for it and their metrics, and stops anything still scheduled.",
+      "In Sebar Post Friends AdibOS, open <strong>Accounts</strong>, pick the account and choose <strong>Remove</strong>. This deletes its stored access tokens and profile data, the posts scheduled for it and their metrics, and stops anything still scheduled.",
     ),
     `<h2>2. Revoke access on the platform</h2>`,
     p(
-      "On TikTok, open <em>Profile → Menu (☰) → Settings and privacy → Security → Manage app permissions</em> and remove this app; on YouTube, remove it at <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Postflare then can no longer use the account; remove it in Postflare (step 1) to delete the data stored here.",
+      "On TikTok, open <em>Profile → Menu (☰) → Settings and privacy → Security → Manage app permissions</em> and remove this app; on YouTube, remove it at <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Sebar Post Friends AdibOS then can no longer use the account; remove it in Sebar Post Friends AdibOS (step 1) to delete the data stored here.",
     ),
     p(
       "You can also remove this instance's app from your Meta account: on Facebook, <em>Settings and privacy → Settings → Apps and websites</em>; on Instagram, <em>Settings → Website permissions → Apps and websites</em>; on Threads, <em>Settings → Account → Website permissions</em>. When you remove it and ask for your data to be deleted, Meta notifies this instance automatically and every account you connected with that login is removed as described above. Meta then gives you a confirmation code and a link to this page to check the status.",
@@ -549,7 +556,7 @@ export function renderDataDeletion(ctx: LegalContext): string {
     p(
       ctx.legal.contactEmail
         ? `For anything else, such as deleting your user account, an access request or all your data, email ${a(`mailto:${ctx.legal.contactEmail}`, esc(ctx.legal.contactEmail))}${ctx.legal.operatorName ? ` (${esc(ctx.legal.operatorName)})` : ""}.`
-        : "For anything else, or to have your data deleted another way, contact the operator of this Postflare instance.",
+        : "For anything else, or to have your data deleted another way, contact the operator of this Sebar Post Friends AdibOS instance.",
     ),
     `<p class="muted">See also the <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms of Service</a>.</p>`,
   ];

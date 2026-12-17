@@ -44,7 +44,7 @@ describe("legal pages", () => {
       expect(res.headers.get("cache-control")).toBe("public, max-age=300");
     }
     const privacy = text((await call(null, "/privacy/")).text);
-    expect(privacy).toContain("This Postflare instance at pf.test is run by its operator");
+    expect(privacy).toContain("This Sebar Post Friends AdibOS instance at pf.test is run by its operator");
     expect(privacy).toContain("contact its operator");
     expect(privacy).toContain("TikTok data");
     const terms = text((await call(null, "/terms/")).text);

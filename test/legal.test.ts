@@ -9,6 +9,8 @@ import {
   renderPrivacy,
   renderTerms,
   validDate,
+  LEGAL_APP_NAME,
+  SOURCE_REPO_URL,
   type LegalContext,
 } from "../worker/lib/legal";
 
@@ -25,7 +27,7 @@ const FILES = [
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 const HOSTED: LegalContext = {
-  host: "postflare.example.com",
+  host: "sebarpost.example.com",
   legal: { operatorName: "Ada Operator", contactEmail: "legal@example.com", postalAddress: null, country: "Türkiye", effectiveDate: null },
   signupMode: "apply",
   billing: { provider: "polar", trialDays: 7, trialPlan: "Creator", freePlan: true, graceDays: 7 },
@@ -58,7 +60,7 @@ describe("privacy policy", () => {
   it("with the operator and billing: identity, contact, Polar, access requests", () => {
     const html = renderPrivacy(HOSTED);
     const t = text(html);
-    expect(t).toContain("This Postflare instance at postflare.example.com is operated by Ada Operator, Türkiye (“the operator”)");
+    expect(t).toContain("This Sebar Post Friends AdibOS instance at sebarpost.example.com is operated by Ada Operator, Türkiye (“the operator”)");
     expect(html).toContain('<a href="mailto:legal@example.com">legal@example.com</a>');
     expect(t).toContain("sold by Polar as merchant of record");
     expect(t).toContain("never receives or stores card data");
@@ -115,7 +117,50 @@ describe("data deletion", () => {
     expect(renderDataDeletion(STATIC_CONTEXT)).toContain('<script src="/data-deletion/status.js" defer></script>');
     expect(renderDataDeletion(STATIC_CONTEXT)).toContain('id="status-text"');
     expect(renderDataDeletion(HOSTED)).toContain("mailto:legal@example.com");
-    expect(renderDataDeletion(STATIC_CONTEXT)).toContain("contact the operator of this Postflare instance");
+    expect(renderDataDeletion(STATIC_CONTEXT)).toContain("contact the operator of this Sebar Post Friends AdibOS instance");
+  });
+});
+
+describe("product name and AGPL attribution", () => {
+  const CONFIG_CTX: LegalContext = {
+    ...HOSTED,
+    host: "sebarpost.example.com",
+    legal: { operatorName: "Sebar Post by example.com", contactEmail: "legal@example.com", postalAddress: null, country: "Indonesia", effectiveDate: "2026-12-16" },
+  };
+  const renders = [
+    ["privacy", renderPrivacy],
+    ["terms", renderTerms],
+    ["data-deletion", renderDataDeletion],
+  ] as const;
+
+  for (const [name, render] of renders) {
+    for (const [label, ctx] of [["static", STATIC_CONTEXT], ["self-hosted", SELF_HOSTED], ["hosted", HOSTED], ["config", CONFIG_CTX]] as const) {
+      it(`${name} (${label}): no "Postflare" outside the attribution sentence and the repo link`, () => {
+        const html = render(ctx);
+        // the repo link and the single attribution sentence are the only allowed mentions
+        const rest = html.split(SOURCE_REPO_URL).join("").replace(/is built on Postflare \(/g, "");
+        expect(rest).not.toMatch(/postflare/i);
+        expect(text(html)).toContain(LEGAL_APP_NAME);
+        expect(html).toContain(`<a href="${SOURCE_REPO_URL}">Source code</a>`);
+      });
+    }
+  }
+
+  it("terms: exactly one attribution sentence with the repo link", () => {
+    const t = text(renderTerms(CONFIG_CTX));
+    expect(t.match(/Postflare/g)).toHaveLength(1);
+    expect(t).toContain(`Sebar Post Friends AdibOS is built on Postflare ( AGPL-3.0 ) and its changes are available at ${SOURCE_REPO_URL}`);
+    expect(renderTerms(CONFIG_CTX)).not.toContain("FerdiKT");
+  });
+
+  it("operator, support email, country and effective date appear when set (CONFIG.md values)", () => {
+    for (const render of [renderPrivacy, renderTerms]) {
+      const html = render(CONFIG_CTX);
+      expect(html).toContain("Sebar Post by example.com");
+      expect(html).toContain('<a href="mailto:legal@example.com">legal@example.com</a>');
+      expect(text(html)).toContain("Indonesia");
+      expect(html).toContain("Last updated: December 16, 2026");
+    }
   });
 });
 

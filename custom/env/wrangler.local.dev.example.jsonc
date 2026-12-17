@@ -1,0 +1,40 @@
+// Contoh config dev. Salin ke ROOT repo sebagai wrangler.local.dev.jsonc (git-ignored), lalu isi database_id:
+//   cp custom/env/wrangler.local.dev.example.jsonc wrangler.local.dev.jsonc
+// Full config, bukan patch: sinkronkan dengan wrangler.jsonc bila itu berubah. Tanpa rahasia di sini
+// (SECRET_KEY dan TURNSTILE_SECRET_KEY lewat `npx wrangler secret put ... --config wrangler.local.dev.jsonc`).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "postflare",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "sebarpost-friends.example.com", "custom_domain": true }],
+
+  "vars": {
+    // Harus sama dengan PUBLIC_URL di custom/env/dev.env
+    "PUBLIC_URL": "https://sebarpost-friends.example.com",
+    "DEMO_MODE": "false"
+    // Opsional: "TURNSTILE_SITE_KEY": "<site key widget dev>", "EMAIL_FROM": "<nama <alamat>>"
+  },
+
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/", "/demo", "/privacy", "/privacy/", "/terms", "/terms/", "/data-deletion", "/data-deletion/", "/api/*", "/oauth/*", "/m/*", "/u/*", "/a/*", "/mcp", "/mcp/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "postflare", "database_id": "<D1_DATABASE_ID>", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "postflare-media" }
+  ],
+  "workflows": [
+    { "name": "postflare-publish", "binding": "PUBLISH_WORKFLOW", "class_name": "PublishWorkflow" }
+  ],
+  "images": { "binding": "IMAGES" },
+  "triggers": { "crons": ["*/5 * * * *"] }
+}

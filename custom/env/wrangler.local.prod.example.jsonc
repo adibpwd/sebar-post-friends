@@ -1,0 +1,40 @@
+// Contoh config prod. Salin ke ROOT repo sebagai wrangler.local.prod.jsonc (git-ignored), lalu isi database_id:
+//   cp custom/env/wrangler.local.prod.example.jsonc wrangler.local.prod.jsonc
+// Full config, bukan patch: sinkronkan dengan wrangler.jsonc bila itu berubah. Tanpa rahasia di sini
+// (SECRET_KEY dan TURNSTILE_SECRET_KEY lewat `npx wrangler secret put ... --config wrangler.local.prod.jsonc`).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sebarpost",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "sebarpost.example.com", "custom_domain": true }],
+
+  "vars": {
+    // Harus sama dengan PUBLIC_URL di custom/env/prod.env
+    "PUBLIC_URL": "https://sebarpost.example.com",
+    "DEMO_MODE": "false"
+    // Opsional: "TURNSTILE_SITE_KEY": "<site key widget prod>", "EMAIL_FROM": "<nama <alamat>>"
+  },
+
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/", "/demo", "/privacy", "/privacy/", "/terms", "/terms/", "/data-deletion", "/data-deletion/", "/api/*", "/oauth/*", "/m/*", "/u/*", "/a/*", "/mcp", "/mcp/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "sebarpost", "database_id": "<D1_DATABASE_ID>", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "sebarpost-media" }
+  ],
+  "workflows": [
+    { "name": "sebarpost-publish", "binding": "PUBLISH_WORKFLOW", "class_name": "PublishWorkflow" }
+  ],
+  "images": { "binding": "IMAGES" },
+  "triggers": { "crons": ["*/5 * * * *"] }
+}
