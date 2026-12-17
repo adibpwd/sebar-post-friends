@@ -26,7 +26,7 @@ export const LEGAL_SETTING = {
 export const LEGAL_APP_NAME = "Sebar Post Friends AdibOS";
 
 /** Source repository of this fork (CONFIG.md; AGPL-3.0 section 13), linked from every legal page. */
-export const SOURCE_REPO_URL = "https://github.com/akan-diisi-dv7";
+export const SOURCE_REPO_URL = "https://github.com/adibpwd/sebar-post-friends";
 
 /** Date of the current wording, shown as "Last updated" unless the operator sets an effective date. */
 export const LEGAL_VERSION_DATE = "2026-10-20";

@@ -14,7 +14,7 @@ import "./dock.css";
 
 /**
  * Alamat source code untuk kewajiban AGPL-3.0 pasal 13 (pengguna lewat jaringan harus bisa mendapat source).
- * Sumber tunggal: SOURCE_REPO_URL di custom/env.ts (placeholder sampai DV7 mengisi alamat repo publik).
+ * Sumber tunggal: SOURCE_REPO_URL di custom/env.ts (alamat repo publik).
  */
 
 export interface AvatarSheetProps {

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Buat salinan publik dari sebuah branch: tanpa custom/docs (termasuk riwayatnya), README publik di root.
 # Pemakaian: custom/public/build-public.sh <folder-tujuan-baru> [branch, default dev]
+# REPLACE_FILE (opsional, di luar repo): aturan --replace-text untuk domain/akun yang tidak perlu terbuka.
 # Butuh git-filter-repo dan gitleaks di PATH. Tidak melakukan push.
 set -euo pipefail
 out="${1:?folder tujuan}"; ref="${2:-dev}"
@@ -13,7 +14,7 @@ git branch -M main
 git remote remove origin
 # Hanya commit fork yang ditulis ulang, supaya hash (dan tanda tangan) commit upstream tetap sama.
 base="$(git -C "$root" merge-base "$ref" upstream/main)"
-git filter-repo --quiet --force --invert-paths --path custom/docs --refs "$base..refs/heads/main"
+git filter-repo --quiet --force --invert-paths --path custom/docs ${REPLACE_FILE:+--replace-text "$REPLACE_FILE"} --refs "$base..refs/heads/main"
 git reflog expire --expire=now --all
 git gc -q --prune=now
 git merge-base --is-ancestor "$base" main || { echo "riwayat upstream berubah" >&2; exit 1; }
