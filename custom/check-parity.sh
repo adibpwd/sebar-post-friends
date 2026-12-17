@@ -14,6 +14,8 @@ PAIRS=(
   src/components/Layout.tsx=custom/Layout.tsx
   src/components/Logo.tsx=custom/Logo.tsx
   src/pages/DashboardPage.tsx=custom/pages/DashboardPage.tsx
+  src/pages/AccountsPage.tsx=custom/pages/AccountsPage.tsx
+  src/components/accounts/ConnectDialog.tsx=custom/accounts/ConnectDialog.tsx
 )
 for name in Button Misc Form Section Dialog Menu Toast Confirm Avatar; do
   PAIRS+=("src/components/ui/$name.tsx=custom/ui/$name.tsx")
