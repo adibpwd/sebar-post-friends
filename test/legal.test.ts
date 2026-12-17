@@ -141,7 +141,9 @@ describe("product name and AGPL attribution", () => {
         const rest = html.split(SOURCE_REPO_URL).join("").replace(/is built on Postflare \(/g, "");
         expect(rest).not.toMatch(/postflare/i);
         expect(text(html)).toContain(LEGAL_APP_NAME);
-        expect(html).toContain(`<a href="${SOURCE_REPO_URL}">Source code</a>`);
+        // tawaran source (AGPL pasal 13) ada di bagian berjudul pada privacy dan terms saja
+        if (name === "data-deletion") expect(html).not.toContain(SOURCE_REPO_URL);
+        else expect(html).toContain(`<h2 id="source-code">Source code</h2>\n<p><a href="${SOURCE_REPO_URL}">Source code</a></p>`);
       });
     }
   }
