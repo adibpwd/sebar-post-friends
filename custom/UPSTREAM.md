@@ -31,6 +31,8 @@ Import ke file asli dialihkan ke salinan saat build (`resolveId` di `custom/rebr
 | `src/pages/DashboardPage.tsx` | `custom/pages/DashboardPage.tsx` | hanya path import (R7) |
 
 Kolom "Perubahan" diisi pemilik salinan lewat "Butuh dari" ke R0.
+| `src/pages/AccountsPage.tsx` | `custom/pages/AccountsPage.tsx` | chip platform + pilihan grup menggantikan tab Platform/Group/All (DV2) |
+| `src/components/accounts/ConnectDialog.tsx` | `custom/accounts/ConnectDialog.tsx` | dua panel, hanya 6 keluarga platform (DV2) |
 
 ## Cek setelah menarik update upstream
 

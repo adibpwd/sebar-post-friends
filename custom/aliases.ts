@@ -12,6 +12,8 @@ const TABLE: Array<[string, string]> = [
   ["src/components/Logo.tsx", "custom/Logo.tsx"],
   ...UI.map((name): [string, string] => [`src/components/ui/${name}.tsx`, `custom/ui/${name}.tsx`]),
   ["src/pages/DashboardPage.tsx", "custom/pages/DashboardPage.tsx"],
+  ["src/pages/AccountsPage.tsx", "custom/pages/AccountsPage.tsx"],
+  ["src/components/accounts/ConnectDialog.tsx", "custom/accounts/ConnectDialog.tsx"],
 ];
 
 export const ALIASES = TABLE.map(([from, to]) => ({ from: join(root, from), to: join(root, to) }));

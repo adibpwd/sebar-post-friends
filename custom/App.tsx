@@ -32,6 +32,19 @@ import { SignupPage } from "../src/pages/SignupPage";
 import { VerifySignupPage } from "../src/pages/VerifySignupPage";
 import { ProfilePage } from "../src/pages/ProfilePage";
 import { InstanceSettingsPage } from "../src/pages/SettingsPage";
+import { EnvBanner } from "./shell/EnvBanner";
+import { SourceLink } from "./shell/SourceLink";
+
+/** Halaman di luar Layout (login, signup, invite, magic link): banner DEV dan tautan Source (AGPL pasal 13, juga untuk yang belum login). */
+function Public({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <EnvBanner />
+      {children}
+      <SourceLink className="pb-6" />
+    </>
+  );
+}
 
 /** Styleguide hanya ada saat DEV; di build produksi import-nya ikut terbuang. */
 const Styleguide = import.meta.env.DEV ? lazy(() => import("./dev/Styleguide")) : null;
@@ -101,18 +114,18 @@ export function App() {
         ) : (
           <Routes>
             {/* Public: works signed out (create an account) and signed in (join as the current user). */}
-            <Route path="/invite/:token" element={<InvitePage authenticated={status.setup && status.authenticated} onLoggedOut={onLogout} />} />
+            <Route path="/invite/:token" element={<Public><InvitePage authenticated={status.setup && status.authenticated} onLoggedOut={onLogout} /></Public>} />
             {/* Public: opened from a sign-in link email (signed in too: the link may be for another user). */}
-            <Route path="/auth/link" element={<MagicLinkPage />} />
+            <Route path="/auth/link" element={<Public><MagicLinkPage /></Public>} />
             {/* Public sign-up (hosted mode, off by default): the form, and the email confirmation link. */}
-            <Route path="/signup" element={status.setup && !status.authenticated && status.signup ? <SignupPage onDone={() => window.location.assign("/")} turnstileSiteKey={status.turnstileSiteKey} /> : <Navigate to="/" replace />} />
-            <Route path="/auth/verify" element={<VerifySignupPage />} />
+            <Route path="/signup" element={status.setup && !status.authenticated && status.signup ? <Public><SignupPage onDone={() => window.location.assign("/")} turnstileSiteKey={status.turnstileSiteKey} /></Public> : <Navigate to="/" replace />} />
+            <Route path="/auth/verify" element={<Public><VerifySignupPage /></Public>} />
             {/* "Request access" (signup_mode apply): the application form; the open mode sends people to /signup instead. */}
             <Route
               path="/apply"
               element={
                 status.setup && !status.authenticated && status.signupMode === "apply" ? (
-                  <ApplyPage turnstileSiteKey={status.turnstileSiteKey} />
+                  <Public><ApplyPage turnstileSiteKey={status.turnstileSiteKey} /></Public>
                 ) : (
                   <Navigate to={status.setup && !status.authenticated && status.signup ? "/signup" : "/"} replace />
                 )
@@ -122,22 +135,24 @@ export function App() {
               path="*"
               element={
                 !status.setup || !status.authenticated ? (
-                  <AuthPage
-                    mode={status.setup ? "login" : "setup"}
-                    setupToken={!!status.setupToken}
-                    magicLink={!!status.magicLink}
-                    signup={!!status.signup}
-                    apply={status.signupMode === "apply"}
-                    turnstileSiteKey={status.turnstileSiteKey}
-                    appLogin={false}
-                    pushLogin={!!status.pushLogin}
-                    appStoreUrl={status.appStoreUrl}
-                    onDone={() => {
-                      const next = nextPath();
-                      if (window.location.pathname === "/login" || window.location.pathname === "/setup" || next !== "/") navigate(next, { replace: true });
-                      setStatus((s) => ({ ...s, setup: true, authenticated: true }));
-                    }}
-                  />
+                  <Public>
+                    <AuthPage
+                      mode={status.setup ? "login" : "setup"}
+                      setupToken={!!status.setupToken}
+                      magicLink={!!status.magicLink}
+                      signup={!!status.signup}
+                      apply={status.signupMode === "apply"}
+                      turnstileSiteKey={status.turnstileSiteKey}
+                      appLogin={false}
+                      pushLogin={!!status.pushLogin}
+                      appStoreUrl={status.appStoreUrl}
+                      onDone={() => {
+                        const next = nextPath();
+                        if (window.location.pathname === "/login" || window.location.pathname === "/setup" || next !== "/") navigate(next, { replace: true });
+                        setStatus((s) => ({ ...s, setup: true, authenticated: true }));
+                      }}
+                    />
+                  </Public>
                 ) : (
                   <SessionProvider
                     onLogout={onLogout}

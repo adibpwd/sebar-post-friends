@@ -55,10 +55,14 @@ function assertClean(rel: string, text: string) {
 
 function legalPage(distDir: string, rel: string) {
   const before = read(distDir, rel);
-  if (!/postflare/i.test(before)) throw new Error(`fingerprint: ${rel} tidak memuat "Postflare" (upstream berubah?)`);
-  const after = rewriteLegal(before);
+  // Halaman legal sudah ditulis ulang di worker/lib/legal.ts (Z6a): hanya atribusi AGPL (terms) dan URL repo yang
+  // boleh memuat "Postflare", jadi halaman tanpa kata itu (privacy, data-deletion, repo tanpa "postflare") wajar.
+  // Atribusi AGPL dan URL repo sumber (PLAN-Z D4) harus tetap utuh.
+  const kept: string[] = [];
+  const masked = before.replace(/https:\/\/github\.com\/adibpwd\/postflare|built on Postflare/g, (m) => `@@${kept.push(m) - 1}@@`);
+  const after = rewriteLegal(masked);
   assertClean(rel, after);
-  writeFileSync(join(distDir, rel), after);
+  writeFileSync(join(distDir, rel), after.replace(/@@(\d+)@@/g, (_m, i) => kept[Number(i)]));
 }
 
 function supportWidget(distDir: string) {
