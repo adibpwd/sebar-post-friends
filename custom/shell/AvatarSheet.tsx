@@ -7,15 +7,15 @@ import { needsEmail } from "../../src/lib/session";
 import { InitialsAvatar } from "../../src/components/ui/Avatar";
 import { useOverlay } from "../ui/Dialog";
 import { APP_NAME } from "../brand";
+import { SOURCE_REPO_URL as SOURCE_CODE_URL } from "../env";
 import { adminBadge, capCount, type AdminCounts, type NavItem } from "./nav";
 import { useMedia } from "./useMedia";
 import "./dock.css";
 
 /**
  * Alamat source code untuk kewajiban AGPL-3.0 pasal 13 (pengguna lewat jaringan harus bisa mendapat source).
- * PLACEHOLDER: ini alamat remote `origin` saat ini. Alamat final dikonfirmasi PM (lihat status/r4.md, "Butuh dari").
+ * Sumber tunggal: SOURCE_REPO_URL di custom/env.ts (placeholder sampai DV7 mengisi alamat repo publik).
  */
-export const SOURCE_CODE_URL = "https://github.com/adibpwd/postflare";
 
 export interface AvatarSheetProps {
   open: boolean;

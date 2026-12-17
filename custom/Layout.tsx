@@ -12,6 +12,8 @@ import { BillingBanner } from "../src/components/billing/BillingBanner";
 import { PlanLimitDialog } from "../src/components/billing/PlanLimitDialog";
 import { AdminStrip } from "./shell/AdminStrip";
 import { DemoBanner } from "./shell/DemoBanner";
+import { EnvBanner } from "./shell/EnvBanner";
+import { SourceLink } from "./shell/SourceLink";
 import { Dock } from "./shell/Dock";
 import { TopBar } from "./shell/TopBar";
 import { ADMIN_NAV, isAdminPath, NAV_LEFT, NAV_RIGHT } from "./shell/nav";
@@ -64,6 +66,7 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
     // --banner: height of the live-demo bar above everything (0 otherwise).
     <div className="min-h-screen" style={{ "--banner": demo ? "2.5rem" : "0px" } as React.CSSProperties}>
       {demo && <DemoBanner />}
+      <EnvBanner />
       <TopBar user={user} admin={admin} counts={counts} update={update ?? undefined} onLogout={onLogout} />
 
       {/* Ruang atas: banner + top bar (3.5rem). Ruang bawah: dock + safe-area, supaya isi halaman tidak tertutup. */}
@@ -89,6 +92,7 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
           {isAdminPath(location.pathname) && <AdminStrip items={admin} counts={counts} />}
           <BillingBanner />
           <Outlet />
+          <SourceLink />
         </div>
       </main>
 
