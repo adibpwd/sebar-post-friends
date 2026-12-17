@@ -9,8 +9,14 @@ root="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 command -v git-filter-repo >/dev/null && command -v gitleaks >/dev/null || { echo "butuh git-filter-repo dan gitleaks" >&2; exit 1; }
 git clone -q --no-local --single-branch --no-tags --branch "$ref" "$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)" "$out"
 cd "$out"
-git filter-repo --quiet --invert-paths --path custom/docs
 git branch -M main
+git remote remove origin
+# Hanya commit fork yang ditulis ulang, supaya hash (dan tanda tangan) commit upstream tetap sama.
+base="$(git -C "$root" merge-base "$ref" upstream/main)"
+git filter-repo --quiet --force --invert-paths --path custom/docs --refs "$base..refs/heads/main"
+git reflog expire --expire=now --all
+git gc -q --prune=now
+git merge-base --is-ancestor "$base" main || { echo "riwayat upstream berubah" >&2; exit 1; }
 cp custom/public/README.md README.md
 cp custom/public/NOTICE NOTICE
 git add README.md NOTICE
