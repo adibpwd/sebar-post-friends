@@ -14,6 +14,8 @@ PAIRS=(
   src/components/Layout.tsx=custom/Layout.tsx
   src/components/Logo.tsx=custom/Logo.tsx
   src/pages/DashboardPage.tsx=custom/pages/DashboardPage.tsx
+  src/pages/CalendarPage.tsx=custom/pages/CalendarPage.tsx
+  src/components/accounts/AccountFilterSelect.tsx=custom/accounts/AccountFilterSelect.tsx
   src/pages/AccountsPage.tsx=custom/pages/AccountsPage.tsx
   src/components/accounts/ConnectDialog.tsx=custom/accounts/ConnectDialog.tsx
 )

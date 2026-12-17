@@ -155,26 +155,17 @@ export function DashboardPage() {
         </Card>
       ) : (
       <>
-      <div className="grid grid-cols-3 gap-3 sm:gap-4 lg:grid-cols-5">
-        {stats.map((s, i) => (
-          <Link key={s.key} to={`/posts?status=${s.key}`} className={cn("group rounded-xl", i === 0 && "col-span-3 lg:col-span-2")}>
-            <Card
-              className={cn(
-                "flex h-full gap-3 p-4 transition group-hover:-translate-y-0.5",
-                i === 0 ? "items-center sm:p-6" : "flex-col items-start sm:flex-row sm:items-center",
-              )}
-            >
-              <div className={cn("flex shrink-0 items-center justify-center rounded-full", i === 0 ? "size-14" : "size-10", s.color)}>
-                <s.icon className="size-5" />
-              </div>
-              <div>
-                {o ? <p className={cn("font-semibold tabular-nums tracking-tight", i === 0 ? "text-4xl" : "text-2xl")}>{o.counts[s.key] ?? 0}</p> : <Skeleton className="mb-1 h-7 w-10" />}
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">{s.label}</p>
-              </div>
-            </Card>
+      <nav aria-label="Posts by status" className="flex overflow-x-auto rounded-full bg-white px-2 py-2 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+        {stats.map((s) => (
+          <Link key={s.key} to={`/posts?status=${s.key}`} className="sp-focus flex min-w-32 flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", s.color)}>
+              <s.icon className="size-4" />
+            </span>
+            {o ? <span className="text-xl font-semibold tabular-nums">{o.counts[s.key] ?? 0}</span> : <Skeleton className="h-6 w-8" />}
+            <span className="whitespace-nowrap text-sm text-zinc-500 dark:text-zinc-400">{s.label}</span>
           </Link>
         ))}
-      </div>
+      </nav>
 
       {showAnalytics && <AnalyticsTile />}
 
