@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { counted } from "../../worker/providers/budget";
 import { MetricsUnavailableError } from "../../worker/providers/errors";
 import { instagramStandalone } from "../../worker/providers/instagram_standalone";
-import { IG_GRAPH } from "../../worker/providers/meta-shared";
+import { FB_GRAPH, IG_GRAPH } from "../../worker/providers/meta-shared";
 import { image, json, mockFetch, testAccount, testContext, video } from "../helpers";
 
 const mf = (routes: Array<[string | RegExp, unknown]>) =>
@@ -170,5 +170,52 @@ describe("instagram (instagram login) metrics", () => {
   it("reads account metrics", async () => {
     const m = mf([[`GET ${IG_GRAPH}/1784`, { followers_count: 10, follows_count: 2, media_count: 3 }]]);
     expect(await instagramStandalone.accountMetrics!(testContext(m.fetch, APP), pro())).toEqual({ followers: 10, following: 2, posts: 3 });
+  });
+});
+
+describe("instagram (unified login)", () => {
+  const APP_U = { clientId: "METAAPP", clientSecret: "METASECRET", configId: "CFG" };
+  const unified = () => testAccount({ provider: "instagram_standalone", externalId: "1784", username: "brand", credentials: { accessToken: "BISU" }, meta: { login: "unified" } });
+
+  it("builds the Login for Business URL with the Instagram option forced", async () => {
+    const url = new URL(await instagramStandalone.authorize!(testContext(mf([]).fetch, APP_U, "instagram_standalone"), { state: "S", codeVerifier: "v", codeChallenge: "c" }));
+    expect(url.hostname).toBe("www.facebook.com");
+    expect(url.searchParams.get("client_id")).toBe("METAAPP");
+    expect(url.searchParams.get("config_id")).toBe("CFG");
+    expect(url.searchParams.get("prompt")).toBe("login");
+    expect(url.searchParams.get("response_type")).toBe("code");
+    expect(url.searchParams.has("scope")).toBe(false);
+  });
+
+  it("returns the shared Instagram accounts with a non-expiring token", async () => {
+    const m = mf([
+      [/oauth\/access_token/, { access_token: "BISU" }],
+      [`GET ${FB_GRAPH}/me/assigned_instagram_accounts`, { data: [{ id: "1784", username: "brand" }] }],
+      [`GET ${FB_GRAPH}/me`, { client_business_id: "BIZ", id: "SYS" }],
+      [`GET ${FB_GRAPH}/1784`, { name: "Brand", profile_picture_url: "https://pic" }],
+    ]);
+    const [a] = await instagramStandalone.callback!(testContext(m.fetch, APP_U, "instagram_standalone"), { code: "CODE", codeVerifier: "v", params: new URLSearchParams() });
+    expect(a).toMatchObject({ externalId: "1784", name: "Brand", username: "brand", expiresAt: null, credentials: { accessToken: "BISU" } });
+    expect(a.meta).toEqual({ login: "unified", clientBusinessId: "BIZ" });
+  });
+
+  it("refuses when no Instagram account was shared", async () => {
+    const m = mf([
+      [/oauth\/access_token/, { access_token: "BISU" }],
+      [`GET ${FB_GRAPH}/me/assigned_instagram_accounts`, { data: [] }],
+      [`GET ${FB_GRAPH}/me`, { id: "SYS" }],
+    ]);
+    await expect(
+      instagramStandalone.callback!(testContext(m.fetch, APP_U, "instagram_standalone"), { code: "CODE", codeVerifier: "v", params: new URLSearchParams() }),
+    ).rejects.toMatchObject({ kind: "invalid" });
+  });
+
+  it("does not call anyone to refresh, and reads through graph.facebook.com", async () => {
+    const m = mf([[`GET ${FB_GRAPH}/1784`, { profile_picture_url: "https://pic" }]]);
+    const r = await instagramStandalone.refresh!(testContext(m.fetch, APP_U), unified());
+    expect(r).toMatchObject({ credentials: { accessToken: "BISU" }, expiresAt: null });
+    expect(m.requests).toHaveLength(0);
+    await instagramStandalone.profile!(testContext(m.fetch, APP_U), unified());
+    expect(m.requests[0].url.startsWith(`${FB_GRAPH}/1784?`)).toBe(true);
   });
 });
