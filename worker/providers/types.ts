@@ -202,6 +202,11 @@ export interface Provider extends Omit<ProviderInfo, "auth" | "analytics" | "sta
   connect?(ctx: ProviderContext, values: Record<string, string>): Promise<ConnectedAccount[]>;
   /** Refresh credentials. Called before publishing when `expiresAt` is near, and periodically by cron. */
   refresh?(ctx: ProviderContext, account: AccountRecord): Promise<CredentialsUpdate>;
+  /**
+   * Withdraw our access on the platform when the account is removed (lib/revoke.ts). The row is already deleted:
+   * do not write to it. Resolve when the token is already invalid; throw when access may still be granted.
+   */
+  revoke?(ctx: ProviderContext, account: AccountRecord): Promise<void>;
   publish(ctx: ProviderContext, account: AccountRecord, post: PublishPost): Promise<PublishResult>;
   /** Poll a pending publish. Must be safe to call repeatedly; must not re-publish. */
   checkStatus?(ctx: ProviderContext, account: AccountRecord, state: Record<string, unknown>): Promise<PublishResult>;

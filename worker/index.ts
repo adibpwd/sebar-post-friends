@@ -10,6 +10,7 @@ import { recoverStuckPosts, sweepScheduledPosts } from "./lib/posts";
 import { now } from "./lib/util";
 import { CRON_METRICS_LIMITS, CRON_METRICS_LIMITS_CAMPAIGN_TICK, TICK_FETCH_BUDGET, collectMetrics, expireMetricsSchedules } from "./lib/metrics";
 import { campaignSyncCron } from "./lib/revflare";
+import { checkYouTubeAuthorizations } from "./lib/youtube-auth";
 import { sweepMedia } from "./lib/media-lifecycle";
 import { pruneDeletionsStatement } from "./lib/meta-deletion";
 import { updateCheckCron } from "./lib/updates";
@@ -207,6 +208,7 @@ export async function dailyJobs(env: Env): Promise<void> {
     // New Postflare release? At most one GitHub request a day (UPDATE_CHECK="false" turns it off).
     updateCheckCron(env),
     expireMetricsSchedules(env),
+    checkYouTubeAuthorizations(env).catch((err) => console.error("youtube authorization check failed", err)),
     sweepMedia(env),
     env.DB.prepare("DELETE FROM oauth_states WHERE created_at < ?").bind(now() - 60 * 60 * 1000).run(),
     env.DB.prepare("DELETE FROM media_tombstones WHERE deleted_at < ?").bind(now() - 180 * 24 * 60 * 60 * 1000).run(),

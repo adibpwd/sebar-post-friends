@@ -58,8 +58,8 @@ accountRoutes.patch("/accounts/:id", requirePermission("accounts.manage"), async
 accountRoutes.delete("/accounts/:id", requirePermission("accounts.manage"), async (c) => {
   const row = await findAccount(c.env, wsId(c), c.req.param("id"));
   if (!row) return c.json({ error: "Not found" }, 404);
-  await removeAccounts(c.env, [row.id]);
-  return c.json({ ok: true });
+  const failed = await removeAccounts(c.env, [row.id]);
+  return c.json({ ok: true, ...(failed.length ? { revokeFailed: true } : {}) });
 });
 
 /** Force a token refresh (also a quick "is this account still working" check), then re-copy the avatar. */

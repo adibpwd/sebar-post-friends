@@ -291,6 +291,19 @@ export const tiktokBusiness: Provider = {
     };
   },
 
+  async revoke(ctx, account) {
+    const { clientKey, clientSecret } = requireApp(ctx, NAME, "clientKey", "clientSecret");
+    let token = String(account.credentials.accessToken ?? "");
+    if (account.expiresAt !== null && account.expiresAt < Date.now() + 60_000) {
+      const fresh = await tokenRequest(ctx, "/tt_user/oauth2/refresh_token/", {
+        grant_type: "refresh_token",
+        refresh_token: String(account.credentials.refreshToken ?? ""),
+      });
+      token = fresh.access_token;
+    }
+    await call(ctx, "/tt_user/oauth2/revoke/", { json: { client_id: clientKey, client_secret: clientSecret, access_token: token } });
+  },
+
   validate(post) {
     return tiktokValidate(NAME, post, 35);
   },

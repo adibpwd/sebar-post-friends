@@ -6,6 +6,7 @@ import { AVATARS_PER_CONNECT, avatarUrl, copyAvatar, deleteAvatars, storedAvatar
 import { decryptJson, encryptJson } from "./crypto";
 import { mediaAccess } from "./media";
 import { terminateWorkflow } from "./posts";
+import { revokeTokens } from "./revoke";
 import { metricsStatusDto } from "./metrics";
 import { baseUrl } from "./settings";
 import { newId, now, parseJson } from "./util";
@@ -120,11 +121,12 @@ export async function findAccount(env: Env, workspaceId: string, id: string): Pr
 /**
  * Remove accounts with everything tied to them: their scheduled workflows are stopped, then their posts, post logs,
  * post and account metrics and the account rows (tokens, profile data) are deleted. Unscoped: callers check access.
- * Used by "Remove" on the Accounts page and by the Meta data deletion callback. 2 D1 round trips whatever the count;
- * their avatar copies in R2 go too (one R2 list per account).
+ * Used by "Remove" on the Accounts page and by the Meta data deletion callback. 3 D1 round trips whatever the count
+ * (plus revocation, lib/revoke.ts); their avatar copies in R2 go too (one R2 list per account).
+ * Returns the ids whose platform access could not be revoked.
  */
-export async function removeAccounts(env: Env, ids: string[]): Promise<void> {
-  if (!ids.length) return;
+export async function removeAccounts(env: Env, ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
   const list = ids.map(() => "?").join(",");
   const { results } = await env.DB.prepare(
     `SELECT workflow_id FROM posts WHERE account_id IN (${list}) AND status = 'scheduled' AND workflow_id IS NOT NULL`,
@@ -132,6 +134,7 @@ export async function removeAccounts(env: Env, ids: string[]): Promise<void> {
     .bind(...ids)
     .all<{ workflow_id: string }>();
   await Promise.all(results.map((r) => terminateWorkflow(env, r.workflow_id)));
+  const { results: removed } = await env.DB.prepare(`SELECT * FROM accounts WHERE id IN (${list})`).bind(...ids).all<AccountRow>();
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM post_logs WHERE post_id IN (SELECT id FROM posts WHERE account_id IN (${list}))`).bind(...ids),
     env.DB.prepare(`DELETE FROM post_metrics WHERE post_id IN (SELECT id FROM posts WHERE account_id IN (${list}))`).bind(...ids),
@@ -140,6 +143,7 @@ export async function removeAccounts(env: Env, ids: string[]): Promise<void> {
     env.DB.prepare(`DELETE FROM accounts WHERE id IN (${list})`).bind(...ids),
   ]);
   await deleteAvatars(env, ids);
+  return revokeTokens(env, removed);
 }
 
 /** Thrown when a social account is already connected in another workspace (it is never moved silently). */
