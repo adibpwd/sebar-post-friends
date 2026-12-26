@@ -110,8 +110,8 @@ fi
 echo "==> env=$target worker=$want_name url=$public_url dry_run=$dry_run"
 
 echo "==> [1/5] pastikan kode di luar custom/ tidak berubah"
-# Pengecualian resmi PLAN-Z D4 (teks legal, milik Z6a; test/workers/legal.test.ts: kalimat nama produk, DV1).
-allowed='^(worker/lib/legal\.ts|public/(privacy|terms|data-deletion)/.*|test/(workers/)?legal\.test\.ts)$'
+# Pengecualian resmi: teks legal (PLAN-Z D4), cabut token + cek YouTube (dv9), Instagram Unified Login (rg4b).
+allowed='^(worker/lib/legal\.ts|public/(privacy|terms|data-deletion)/.*|test/(workers/)?legal\.test\.ts|worker/index\.ts|worker/lib/(accounts|revoke|users|youtube-auth)\.ts|worker/providers/(gmb|google-shared|tiktok|tiktok_business|types|youtube|instagram_standalone)\.ts|worker/routes/accounts\.ts|test/(workers/)?revoke\.test\.ts|test/providers/(revoke|instagram_standalone)\.test\.ts)$'
 if core_out="$(custom/check-core-untouched.sh 2>&1)"; then
   echo "$core_out"
 else
@@ -119,7 +119,7 @@ else
   ((status == 1)) || die "$core_out"
   outside="$(tail -n +2 <<<"$core_out" | grep -Ev "$allowed" || true)"
   [[ -z "$outside" ]] || die $'kode di luar custom/ berubah:\n'"$outside"
-  echo "OK: di luar custom/ hanya pengecualian D4 (legal)."
+  echo "OK: di luar custom/ hanya pengecualian yang disetujui."
 fi
 
 echo "==> [2/5] tsc -b"
