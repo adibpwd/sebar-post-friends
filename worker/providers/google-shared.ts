@@ -1,5 +1,5 @@
-import type { ProviderErrorKind } from "./errors";
-import { expiresAt, oauthToken, requireApp } from "./http";
+import { ProviderError, type ProviderErrorKind } from "./errors";
+import { expiresAt, oauthToken, request, requireApp } from "./http";
 import type { AccountRecord, CredentialsUpdate, ProviderContext } from "./types";
 
 /** OAuth + error helpers shared by the Google providers (YouTube, Business Profile). */
@@ -66,6 +66,19 @@ export async function googleRefresh(ctx: ProviderContext, providerName: string, 
     expiresAt: expiresAt(token.expires_in),
     ...(token.refresh_token_expires_in ? { refreshExpiresAt: expiresAt(token.refresh_token_expires_in) } : {}),
   };
+}
+
+/** Revoking the refresh token removes the whole grant of this user for this Google Cloud project. */
+export async function googleRevoke(ctx: ProviderContext, account: AccountRecord): Promise<void> {
+  const token = String(account.credentials.refreshToken || account.credentials.accessToken || "");
+  if (!token) return;
+  try {
+    await request(ctx, "https://oauth2.googleapis.com/revoke", { method: "POST", form: { token } });
+  } catch (err) {
+    // Already revoked or expired: nothing left to withdraw.
+    if (err instanceof ProviderError && (err.body as { error?: string } | undefined)?.error === "invalid_token") return;
+    throw err;
+  }
 }
 
 /** Reasons found in Google API error bodies (`error.errors[].reason` / `error.status` / `error.details[].reason`). */

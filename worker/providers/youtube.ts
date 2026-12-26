@@ -1,6 +1,6 @@
 import { fetchesLeft } from "./budget";
 import { MetricsUnavailableError, missingScope, ProviderError } from "./errors";
-import { googleAppFields, googleAuthorizeUrl, googleClassify, googleDocsUrl, googleExchangeCode, googleReasons, googleRefresh } from "./google-shared";
+import { googleAppFields, googleAuthorizeUrl, googleClassify, googleDocsUrl, googleExchangeCode, googleReasons, googleRefresh, googleRevoke } from "./google-shared";
 import { request, requestJson } from "./http";
 import { mediaBody } from "./multipart";
 import type { FieldOption } from "../../shared/types";
@@ -640,6 +640,19 @@ export function youtubeReplyParent(target: { rootId: string; parentId?: string |
   return id.split(".")[0] || null;
 }
 
+/** The channels of the authorized user: what we keep about them (connect and the periodic check). */
+export async function ownChannels(ctx: ProviderContext, token: string) {
+  const res = await yt<{ items?: any[] }>(ctx, `${API}/channels`, { token, query: { part: "snippet", mine: true, maxResults: 50 } });
+  return (res.items ?? []).map((c) => ({
+    externalId: String(c.id),
+    name: String(c.snippet?.title ?? "YouTube channel"),
+    username: (c.snippet?.customUrl ?? null) as string | null,
+    avatarUrl: (c.snippet?.thumbnails?.default?.url ?? null) as string | null,
+    profileUrl: c.snippet?.customUrl ? `https://www.youtube.com/${c.snippet.customUrl}` : `https://www.youtube.com/channel/${c.id}`,
+    meta: { channelId: c.id, country: c.snippet?.country ?? null },
+  }));
+}
+
 export const youtube: Provider = {
   id: "youtube",
   name: NAME,
@@ -785,26 +798,24 @@ export const youtube: Provider = {
 
   async callback(ctx, { code, codeVerifier }) {
     const tok = await googleExchangeCode(ctx, NAME, code, codeVerifier);
-    const token = tok.credentials.accessToken;
-    const res = await yt<{ items?: any[] }>(ctx, `${API}/channels`, { token, query: { part: "snippet", mine: true, maxResults: 50 } });
-    const channels = res.items ?? [];
+    const channels = await ownChannels(ctx, String(tok.credentials.accessToken));
     if (!channels.length) throw new ProviderError("This Google account has no YouTube channel", "invalid");
+    const checked = Date.now();
     return channels.map((c) => ({
-      externalId: c.id,
-      name: c.snippet?.title ?? "YouTube channel",
-      username: c.snippet?.customUrl ?? null,
-      avatarUrl: c.snippet?.thumbnails?.default?.url ?? null,
-      profileUrl: c.snippet?.customUrl ? `https://www.youtube.com/${c.snippet.customUrl}` : `https://www.youtube.com/channel/${c.id}`,
+      ...c,
       credentials: tok.credentials,
       expiresAt: tok.expiresAt,
       refreshExpiresAt: tok.refreshExpiresAt,
-      meta: { channelId: c.id, country: c.snippet?.country ?? null },
+      meta: { ...c.meta, authCheckedAt: checked, channelCheckedAt: checked },
     }));
   },
 
-  refresh(ctx, account) {
-    return googleRefresh(ctx, NAME, account);
+  // A successful refresh proves the user's authorization still stands (lib/youtube-auth.ts).
+  async refresh(ctx, account) {
+    return { ...(await googleRefresh(ctx, NAME, account)), meta: { authCheckedAt: Date.now() } };
   },
+
+  revoke: googleRevoke,
 
   validate(post) {
     const errors: string[] = [];

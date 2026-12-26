@@ -679,7 +679,15 @@ function AccountCard({
                 danger: true,
               })
             )
-              await run("remove", () => api.accounts.remove(a.id), `${a.name} removed`).then(() => invalidate("posts"));
+              await run(
+                "remove",
+                async () => {
+                  const res = (await api.accounts.remove(a.id)) as { ok: true; revokeFailed?: boolean };
+                  if (res.revokeFailed)
+                    toast.error("Access not revoked on the platform", "Remove this app's access in your account settings on that platform.");
+                },
+                `${a.name} removed`,
+              ).then(() => invalidate("posts"));
           }}
         >
           <Trash2 className="size-4" />

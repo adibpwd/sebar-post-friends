@@ -375,6 +375,22 @@ export const tiktok: Provider = {
     };
   },
 
+  async revoke(ctx, account) {
+    const { clientKey, clientSecret } = requireApp(ctx, NAME, "clientKey", "clientSecret");
+    let token = String(account.credentials.accessToken ?? "");
+    // Only a live access token can be revoked (it lasts 24 hours).
+    if (account.expiresAt !== null && account.expiresAt < Date.now() + 60_000) {
+      token = (await tokenRequest(ctx, { grant_type: "refresh_token", refresh_token: String(account.credentials.refreshToken ?? "") })).access_token;
+    }
+    const res = await requestJson<{ error?: string | { code?: string } } | undefined>(ctx, `${API}/oauth/revoke/`, {
+      method: "POST",
+      form: { client_key: clientKey, client_secret: clientSecret, token },
+    });
+    // Errors can come back as HTTP 200 with an `error` field.
+    const code = typeof res?.error === "string" ? res.error : res?.error?.code;
+    if (code && code !== "ok") throw new ProviderError(`TikTok revoke failed: ${code}`, "invalid");
+  },
+
   validate(post) {
     return tiktokValidate(NAME, post, 35);
   },

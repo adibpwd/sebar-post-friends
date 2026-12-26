@@ -1,5 +1,5 @@
 import { ProviderError } from "./errors";
-import { googleAppFields, googleAuthorizeUrl, googleClassify, googleExchangeCode, googleRefresh } from "./google-shared";
+import { googleAppFields, googleAuthorizeUrl, googleClassify, googleExchangeCode, googleRefresh, googleRevoke } from "./google-shared";
 import { checkedCommit, requestJson } from "./http";
 import type { ConnectedAccount, Provider, ProviderContext, PublishPost } from "./types";
 
@@ -218,6 +218,8 @@ export const gmb: Provider = {
     if (type !== "OFFER" && action !== "NONE" && action !== "CALL" && !s.callToActionUrl) errors.push(`${NAME}: the button needs a URL`);
     return errors;
   },
+
+  revoke: googleRevoke,
 
   async publish(ctx, account, post) {
     // A REJECTED post is not live: a plain refusal, not an ambiguous commit.

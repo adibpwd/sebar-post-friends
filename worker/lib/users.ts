@@ -1,3 +1,5 @@
+import type { AccountRow } from "./accounts";
+import { revokeTokens } from "./revoke";
 import type { RoleScope } from "../../shared/types";
 import { trialStatements } from "../billing/entitlements";
 import { deleteAvatars } from "./avatars";
@@ -121,7 +123,7 @@ export async function deleteWorkspace(env: Env, workspaceId: string): Promise<vo
     .all<{ id: string; r2_key: string; upload_id: string | null; status: string; has_thumb: number }>();
 
   // RETURNING: the ids of the accounts whose avatar copies go after the rows.
-  const deleteAccounts = db.prepare("DELETE FROM accounts WHERE workspace_id = ? RETURNING id").bind(workspaceId);
+  const deleteAccounts = db.prepare("DELETE FROM accounts WHERE workspace_id = ? RETURNING *").bind(workspaceId);
   // Rows first: a workflow that wakes up after this finds no post and skips (publishing ones fail cleanly).
   const statements = [
     db.prepare("DELETE FROM post_logs WHERE post_id IN (SELECT id FROM posts WHERE workspace_id = ?)").bind(workspaceId),
@@ -150,7 +152,9 @@ export async function deleteWorkspace(env: Env, workspaceId: string): Promise<vo
   await Promise.allSettled(scheduled.map((r) => terminateWorkflow(env, r.workflow_id)));
   const keys = mediaKeys(media.filter((m) => m.status === "ready" || !m.upload_id));
   // Avatar copies of the accounts (lib/avatars.ts).
-  await deleteAvatars(env, ((removed[statements.indexOf(deleteAccounts)]?.results ?? []) as Array<{ id: string }>).map((r) => r.id));
+  const accounts = (removed[statements.indexOf(deleteAccounts)]?.results ?? []) as AccountRow[];
+  await deleteAvatars(env, accounts.map((r) => r.id));
+  await revokeTokens(env, accounts);
   for (let i = 0; i < keys.length; i += 1000) await env.MEDIA.delete(keys.slice(i, i + 1000));
   await Promise.allSettled(
     media
